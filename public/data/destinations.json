@@ -1,0 +1,1399 @@
+[
+  {
+    "id": "johor-bahru",
+    "name": "Johor Bahru",
+    "region": "Johor",
+    "longitude": 103.7414,
+    "latitude": 1.4927,
+    "aliases": ["JB", "Johor", "Johore", "Iskandar Puteri", "Pasir Gudang", "Skudai"],
+    "isDefaultForRegion": true
+  },
+  {
+    "id": "batu-pahat",
+    "name": "Batu Pahat",
+    "region": "Johor",
+    "longitude": 102.9325,
+    "latitude": 1.8548,
+    "aliases": ["Yong Peng", "Parit Raja"]
+  },
+  {
+    "id": "kluang",
+    "name": "Kluang",
+    "region": "Johor",
+    "longitude": 103.3185,
+    "latitude": 2.0301,
+    "aliases": ["Simpang Renggam"]
+  },
+  {
+    "id": "kota-tinggi",
+    "name": "Kota Tinggi",
+    "region": "Johor",
+    "longitude": 103.8999,
+    "latitude": 1.7381,
+    "aliases": ["Desaru", "Pengerang"]
+  },
+  {
+    "id": "kulai",
+    "name": "Kulai",
+    "region": "Johor",
+    "longitude": 103.6032,
+    "latitude": 1.6561,
+    "aliases": ["Kulaijaya", "Senai"]
+  },
+  {
+    "id": "mersing",
+    "name": "Mersing",
+    "region": "Johor",
+    "longitude": 103.8405,
+    "latitude": 2.4312,
+    "aliases": ["Tioman Jetty", "Endau"]
+  },
+  {
+    "id": "muar",
+    "name": "Muar",
+    "region": "Johor",
+    "longitude": 102.5689,
+    "latitude": 2.0442,
+    "aliases": ["Bandar Maharani", "Pagoh"]
+  },
+  {
+    "id": "pontian",
+    "name": "Pontian",
+    "region": "Johor",
+    "longitude": 103.3896,
+    "latitude": 1.4867,
+    "aliases": ["Kukup", "Tanjung Piai", "Pekan Nanas"]
+  },
+  {
+    "id": "segamat",
+    "name": "Segamat",
+    "region": "Johor",
+    "longitude": 102.8158,
+    "latitude": 2.5148,
+    "aliases": ["Labis", "Chaah"]
+  },
+  {
+    "id": "tangkak",
+    "name": "Tangkak",
+    "region": "Johor",
+    "longitude": 102.5453,
+    "latitude": 2.2673,
+    "aliases": ["Ledang", "Gunung Ledang"]
+  },
+
+  {
+    "id": "alor-setar",
+    "name": "Alor Setar",
+    "region": "Kedah",
+    "longitude": 100.3685,
+    "latitude": 6.1248,
+    "aliases": ["Kedah", "Alor Star"],
+    "isDefaultForRegion": true
+  },
+  {
+    "id": "kota-setar",
+    "name": "Kota Setar",
+    "region": "Kedah",
+    "longitude": 100.3820,
+    "latitude": 6.1180,
+    "aliases": ["Kuala Kedah"]
+  },
+  {
+    "id": "baling",
+    "name": "Baling",
+    "region": "Kedah",
+    "longitude": 100.9178,
+    "latitude": 5.6761,
+    "aliases": ["Kuala Ketil"]
+  },
+  {
+    "id": "bandar-baharu",
+    "name": "Bandar Baharu",
+    "region": "Kedah",
+    "longitude": 100.4945,
+    "latitude": 5.1342,
+    "aliases": ["Serdang"]
+  },
+  {
+    "id": "kuala-muda",
+    "name": "Kuala Muda",
+    "region": "Kedah",
+    "longitude": 100.4877,
+    "latitude": 5.6470,
+    "aliases": ["Sungai Petani", "Gurun", "Merbok"]
+  },
+  {
+    "id": "kubang-pasu",
+    "name": "Kubang Pasu",
+    "region": "Kedah",
+    "longitude": 100.4217,
+    "latitude": 6.2681,
+    "aliases": ["Jitra", "Changlun", "Bukit Kayu Hitam"]
+  },
+  {
+    "id": "kulim",
+    "name": "Kulim",
+    "region": "Kedah",
+    "longitude": 100.5554,
+    "latitude": 5.3650,
+    "aliases": ["Lunas", "Padang Serai"]
+  },
+  {
+    "id": "langkawi",
+    "name": "Langkawi",
+    "region": "Kedah",
+    "longitude": 99.8432,
+    "latitude": 6.3500,
+    "aliases": ["Pulau Langkawi", "Kuah", "Pantai Cenang"]
+  },
+  {
+    "id": "padang-terap",
+    "name": "Padang Terap",
+    "region": "Kedah",
+    "longitude": 100.6053,
+    "latitude": 6.2553,
+    "aliases": ["Kuala Nerang"]
+  },
+  {
+    "id": "pendang",
+    "name": "Pendang",
+    "region": "Kedah",
+    "longitude": 100.4786,
+    "latitude": 5.9917,
+    "aliases": []
+  },
+  {
+    "id": "pokok-sena",
+    "name": "Pokok Sena",
+    "region": "Kedah",
+    "longitude": 100.5175,
+    "latitude": 6.1706,
+    "aliases": []
+  },
+  {
+    "id": "sik",
+    "name": "Sik",
+    "region": "Kedah",
+    "longitude": 100.7422,
+    "latitude": 5.8167,
+    "aliases": []
+  },
+  {
+    "id": "yan",
+    "name": "Yan",
+    "region": "Kedah",
+    "longitude": 100.3717,
+    "latitude": 5.7992,
+    "aliases": ["Gunung Jerai"]
+  },
+
+  {
+    "id": "kota-bharu",
+    "name": "Kota Bharu",
+    "region": "Kelantan",
+    "longitude": 102.2381,
+    "latitude": 6.1254,
+    "aliases": ["KB", "Kelantan", "Kota Baru", "Pengkalan Chepa", "Kubang Kerian"],
+    "isDefaultForRegion": true
+  },
+  {
+    "id": "bachok",
+    "name": "Bachok",
+    "region": "Kelantan",
+    "longitude": 102.4000,
+    "latitude": 6.0667,
+    "aliases": ["Pantai Irama"]
+  },
+  {
+    "id": "gua-musang",
+    "name": "Gua Musang",
+    "region": "Kelantan",
+    "longitude": 101.9686,
+    "latitude": 4.8844,
+    "aliases": []
+  },
+  {
+    "id": "jeli",
+    "name": "Jeli",
+    "region": "Kelantan",
+    "longitude": 101.8433,
+    "latitude": 5.7008,
+    "aliases": ["Ayer Lanas"]
+  },
+  {
+    "id": "kuala-krai",
+    "name": "Kuala Krai",
+    "region": "Kelantan",
+    "longitude": 102.2019,
+    "latitude": 5.5308,
+    "aliases": ["Dabong"]
+  },
+  {
+    "id": "lojing",
+    "name": "Lojing",
+    "region": "Kelantan",
+    "longitude": 101.4720,
+    "latitude": 4.6850,
+    "aliases": ["Kecil Lojing"]
+  },
+  {
+    "id": "machang",
+    "name": "Machang",
+    "region": "Kelantan",
+    "longitude": 102.2154,
+    "latitude": 5.7679,
+    "aliases": []
+  },
+  {
+    "id": "pasir-mas",
+    "name": "Pasir Mas",
+    "region": "Kelantan",
+    "longitude": 102.1399,
+    "latitude": 6.0493,
+    "aliases": ["Rantau Panjang"]
+  },
+  {
+    "id": "pasir-puteh",
+    "name": "Pasir Puteh",
+    "region": "Kelantan",
+    "longitude": 102.4067,
+    "latitude": 5.8362,
+    "aliases": ["Tok Bali"]
+  },
+  {
+    "id": "tanah-merah",
+    "name": "Tanah Merah",
+    "region": "Kelantan",
+    "longitude": 102.1471,
+    "latitude": 5.8086,
+    "aliases": []
+  },
+  {
+    "id": "tumpat",
+    "name": "Tumpat",
+    "region": "Kelantan",
+    "longitude": 102.1710,
+    "latitude": 6.1978,
+    "aliases": ["Wakaf Bharu", "Pengkalan Kubor"]
+  },
+
+  {
+    "id": "kuala-lumpur",
+    "name": "Kuala Lumpur",
+    "region": "Kuala Lumpur",
+    "longitude": 101.6869,
+    "latitude": 3.1390,
+    "aliases": ["KL", "Wilayah Persekutuan Kuala Lumpur", "FT Kuala Lumpur", "KLCC", "Bukit Bintang"],
+    "isDefaultForRegion": true
+  },
+  {
+    "id": "labuan",
+    "name": "Bandar Labuan",
+    "region": "Labuan",
+    "longitude": 115.2415,
+    "latitude": 5.2831,
+    "aliases": ["Labuan", "Victoria", "WP Labuan", "Federal Territory of Labuan"],
+    "isDefaultForRegion": true
+  },
+  {
+    "id": "putrajaya",
+    "name": "Putrajaya",
+    "region": "Putrajaya",
+    "longitude": 101.6964,
+    "latitude": 2.9264,
+    "aliases": ["WP Putrajaya", "Wilayah Persekutuan Putrajaya", "FT Putrajaya"],
+    "isDefaultForRegion": true
+  },
+
+  {
+    "id": "melaka-city",
+    "name": "Melaka City",
+    "region": "Melaka",
+    "longitude": 102.2501,
+    "latitude": 2.1896,
+    "aliases": ["Malacca", "Melaka", "Bandar Melaka", "Jonker"],
+    "isDefaultForRegion": true
+  },
+  {
+    "id": "melaka-tengah",
+    "name": "Melaka Tengah",
+    "region": "Melaka",
+    "longitude": 102.2401,
+    "latitude": 2.2150,
+    "aliases": ["Central Malacca", "Ayer Keroh", "Batu Berendam", "Klebang"]
+  },
+  {
+    "id": "alor-gajah",
+    "name": "Alor Gajah",
+    "region": "Melaka",
+    "longitude": 102.2089,
+    "latitude": 2.3804,
+    "aliases": ["Masjid Tanah", "Pengkalan Balak"]
+  },
+  {
+    "id": "jasin",
+    "name": "Jasin",
+    "region": "Melaka",
+    "longitude": 102.4303,
+    "latitude": 2.3097,
+    "aliases": ["Merlimau"]
+  },
+
+  {
+    "id": "seremban",
+    "name": "Seremban",
+    "region": "Negeri Sembilan",
+    "longitude": 101.9424,
+    "latitude": 2.7297,
+    "aliases": ["Negeri Sembilan", "N9", "NS", "Nilai", "Senawang"],
+    "isDefaultForRegion": true
+  },
+  {
+    "id": "jelebu",
+    "name": "Jelebu",
+    "region": "Negeri Sembilan",
+    "longitude": 102.0719,
+    "latitude": 2.9439,
+    "aliases": ["Kuala Klawang"]
+  },
+  {
+    "id": "jempol",
+    "name": "Jempol",
+    "region": "Negeri Sembilan",
+    "longitude": 102.4083,
+    "latitude": 2.8528,
+    "aliases": ["Bahau", "Bandar Seri Jempol"]
+  },
+  {
+    "id": "kuala-pilah",
+    "name": "Kuala Pilah",
+    "region": "Negeri Sembilan",
+    "longitude": 102.2487,
+    "latitude": 2.7389,
+    "aliases": ["Seri Menanti"]
+  },
+  {
+    "id": "port-dickson",
+    "name": "Port Dickson",
+    "region": "Negeri Sembilan",
+    "longitude": 101.7959,
+    "latitude": 2.5225,
+    "aliases": ["PD", "Lukut", "Teluk Kemang"]
+  },
+  {
+    "id": "rembau",
+    "name": "Rembau",
+    "region": "Negeri Sembilan",
+    "longitude": 102.0942,
+    "latitude": 2.5897,
+    "aliases": ["Pedas"]
+  },
+  {
+    "id": "tampin",
+    "name": "Tampin",
+    "region": "Negeri Sembilan",
+    "longitude": 102.2302,
+    "latitude": 2.4701,
+    "aliases": ["Gemas", "Gemencheh"]
+  },
+
+  {
+    "id": "kuantan",
+    "name": "Kuantan",
+    "region": "Pahang",
+    "longitude": 103.3260,
+    "latitude": 3.8077,
+    "aliases": ["Pahang", "Cherating", "Sungai Lembing"],
+    "isDefaultForRegion": true
+  },
+  {
+    "id": "bentong",
+    "name": "Bentong",
+    "region": "Pahang",
+    "longitude": 101.9087,
+    "latitude": 3.5223,
+    "aliases": ["Bukit Tinggi", "Janda Baik", "Karak"]
+  },
+  {
+    "id": "bera",
+    "name": "Bera",
+    "region": "Pahang",
+    "longitude": 102.4631,
+    "latitude": 3.2683,
+    "aliases": ["Triang", "Tasik Bera"]
+  },
+  {
+    "id": "cameron-highlands",
+    "name": "Cameron Highlands",
+    "region": "Pahang",
+    "longitude": 101.3763,
+    "latitude": 4.4721,
+    "aliases": ["Tanah Rata", "Brinchang", "Ringlet"]
+  },
+  {
+    "id": "genting-highlands",
+    "name": "Genting Highlands",
+    "region": "Pahang",
+    "longitude": 101.7932,
+    "latitude": 3.4236,
+    "aliases": ["Genting"]
+  },
+  {
+    "id": "jerantut",
+    "name": "Jerantut",
+    "region": "Pahang",
+    "longitude": 102.3626,
+    "latitude": 3.9369,
+    "aliases": ["Taman Negara", "Kuala Tahan"]
+  },
+  {
+    "id": "lipis",
+    "name": "Lipis",
+    "region": "Pahang",
+    "longitude": 102.0468,
+    "latitude": 4.1842,
+    "aliases": ["Kuala Lipis"]
+  },
+  {
+    "id": "maran",
+    "name": "Maran",
+    "region": "Pahang",
+    "longitude": 102.7772,
+    "latitude": 3.5842,
+    "aliases": ["Jengka", "Bandar Tun Razak Jengka"]
+  },
+  {
+    "id": "pekan",
+    "name": "Pekan",
+    "region": "Pahang",
+    "longitude": 103.3996,
+    "latitude": 3.4836,
+    "aliases": ["Tasik Chini"]
+  },
+  {
+    "id": "raub",
+    "name": "Raub",
+    "region": "Pahang",
+    "longitude": 101.8570,
+    "latitude": 3.7900,
+    "aliases": ["Fraser's Hill", "Bukit Fraser"]
+  },
+  {
+    "id": "rompin",
+    "name": "Rompin",
+    "region": "Pahang",
+    "longitude": 103.4833,
+    "latitude": 2.8167,
+    "aliases": ["Kuala Rompin", "Tioman", "Pulau Tioman", "Muadzam Shah"]
+  },
+  {
+    "id": "temerloh",
+    "name": "Temerloh",
+    "region": "Pahang",
+    "longitude": 102.4176,
+    "latitude": 3.4506,
+    "aliases": ["Mentakab", "Kuala Gandah"]
+  },
+
+  {
+    "id": "ipoh",
+    "name": "Ipoh",
+    "region": "Perak",
+    "longitude": 101.0901,
+    "latitude": 4.5975,
+    "aliases": ["Perak", "Tambun"],
+    "isDefaultForRegion": true
+  },
+  {
+    "id": "kinta",
+    "name": "Kinta",
+    "region": "Perak",
+    "longitude": 101.0442,
+    "latitude": 4.4728,
+    "aliases": ["Batu Gajah"]
+  },
+  {
+    "id": "bagan-datuk",
+    "name": "Bagan Datuk",
+    "region": "Perak",
+    "longitude": 100.7850,
+    "latitude": 3.9917,
+    "aliases": ["Bagan Datoh", "Hutan Melintang"]
+  },
+  {
+    "id": "batang-padang",
+    "name": "Batang Padang",
+    "region": "Perak",
+    "longitude": 101.2625,
+    "latitude": 4.1972,
+    "aliases": ["Tapah", "Bidor", "Sungkai"]
+  },
+  {
+    "id": "hilir-perak",
+    "name": "Hilir Perak",
+    "region": "Perak",
+    "longitude": 101.0213,
+    "latitude": 4.0224,
+    "aliases": ["Teluk Intan"]
+  },
+  {
+    "id": "hulu-perak",
+    "name": "Hulu Perak",
+    "region": "Perak",
+    "longitude": 101.1322,
+    "latitude": 5.4267,
+    "aliases": ["Gerik", "Lenggong", "Pengkalan Hulu", "Royal Belum"]
+  },
+  {
+    "id": "kampar",
+    "name": "Kampar",
+    "region": "Perak",
+    "longitude": 101.1537,
+    "latitude": 4.3085,
+    "aliases": ["Gopeng"]
+  },
+  {
+    "id": "kerian",
+    "name": "Kerian",
+    "region": "Perak",
+    "longitude": 100.4875,
+    "latitude": 5.1286,
+    "aliases": ["Parit Buntar", "Bagan Serai", "Kuala Kurau"]
+  },
+  {
+    "id": "kuala-kangsar",
+    "name": "Kuala Kangsar",
+    "region": "Perak",
+    "longitude": 100.9424,
+    "latitude": 4.7767,
+    "aliases": ["Sungai Siput"]
+  },
+  {
+    "id": "larut-matang-selama",
+    "name": "Larut, Matang dan Selama",
+    "region": "Perak",
+    "longitude": 100.7550,
+    "latitude": 4.8620,
+    "aliases": ["Larut Matang", "Selama", "Kuala Sepetang", "Bukit Merah"]
+  },
+  {
+    "id": "taiping",
+    "name": "Taiping",
+    "region": "Perak",
+    "longitude": 100.7417,
+    "latitude": 4.8519,
+    "aliases": ["Kamunting"]
+  },
+  {
+    "id": "manjung",
+    "name": "Manjung",
+    "region": "Perak",
+    "longitude": 100.6606,
+    "latitude": 4.2069,
+    "aliases": ["Lumut", "Sitiawan", "Pangkor", "Pulau Pangkor", "Seri Manjung"]
+  },
+  {
+    "id": "muallim",
+    "name": "Muallim",
+    "region": "Perak",
+    "longitude": 101.5206,
+    "latitude": 3.6844,
+    "aliases": ["Tanjung Malim", "Slim River"]
+  },
+  {
+    "id": "perak-tengah",
+    "name": "Perak Tengah",
+    "region": "Perak",
+    "longitude": 100.9169,
+    "latitude": 4.3614,
+    "aliases": ["Seri Iskandar", "Bota", "Parit", "Pasir Salak"]
+  },
+
+  {
+    "id": "kangar",
+    "name": "Kangar",
+    "region": "Perlis",
+    "longitude": 100.1986,
+    "latitude": 6.4414,
+    "aliases": ["Perlis"],
+    "isDefaultForRegion": true
+  },
+  {
+    "id": "arau",
+    "name": "Arau",
+    "region": "Perlis",
+    "longitude": 100.2697,
+    "latitude": 6.4297,
+    "aliases": []
+  },
+  {
+    "id": "kuala-perlis",
+    "name": "Kuala Perlis",
+    "region": "Perlis",
+    "longitude": 100.1303,
+    "latitude": 6.3997,
+    "aliases": []
+  },
+  {
+    "id": "padang-besar",
+    "name": "Padang Besar",
+    "region": "Perlis",
+    "longitude": 100.3217,
+    "latitude": 6.6639,
+    "aliases": ["Wang Kelian"]
+  },
+
+  {
+    "id": "george-town",
+    "name": "George Town",
+    "region": "Pulau Pinang",
+    "longitude": 100.3327,
+    "latitude": 5.4141,
+    "aliases": ["Penang", "Pulau Pinang", "Georgetown", "PG"],
+    "isDefaultForRegion": true
+  },
+  {
+    "id": "timur-laut",
+    "name": "Timur Laut",
+    "region": "Pulau Pinang",
+    "longitude": 100.3050,
+    "latitude": 5.4250,
+    "aliases": ["Northeast Penang Island", "Batu Ferringhi", "Tanjung Bungah", "Air Itam", "Gelugor"]
+  },
+  {
+    "id": "barat-daya",
+    "name": "Barat Daya",
+    "region": "Pulau Pinang",
+    "longitude": 100.2400,
+    "latitude": 5.3519,
+    "aliases": ["Southwest Penang Island", "Balik Pulau", "Bayan Lepas", "Teluk Bahang"]
+  },
+  {
+    "id": "seberang-perai-utara",
+    "name": "Seberang Perai Utara",
+    "region": "Pulau Pinang",
+    "longitude": 100.4314,
+    "latitude": 5.4931,
+    "aliases": ["North Seberang Perai", "Butterworth", "Kepala Batas", "Tasek Gelugor"]
+  },
+  {
+    "id": "seberang-perai-tengah",
+    "name": "Seberang Perai Tengah",
+    "region": "Pulau Pinang",
+    "longitude": 100.4667,
+    "latitude": 5.3630,
+    "aliases": ["Central Seberang Perai", "Bukit Mertajam", "Perai", "Seberang Jaya"]
+  },
+  {
+    "id": "seberang-perai-selatan",
+    "name": "Seberang Perai Selatan",
+    "region": "Pulau Pinang",
+    "longitude": 100.4833,
+    "latitude": 5.1667,
+    "aliases": ["South Seberang Perai", "Nibong Tebal", "Batu Kawan", "Jawi", "Simpang Ampat"]
+  },
+
+  {
+    "id": "kota-kinabalu",
+    "name": "Kota Kinabalu",
+    "region": "Sabah",
+    "longitude": 116.0753,
+    "latitude": 5.9804,
+    "aliases": ["KK", "Sabah", "Tanjung Aru", "Likas"],
+    "isDefaultForRegion": true
+  },
+  {
+    "id": "beaufort",
+    "name": "Beaufort",
+    "region": "Sabah",
+    "longitude": 115.7455,
+    "latitude": 5.3473,
+    "aliases": ["Weston"]
+  },
+  {
+    "id": "beluran",
+    "name": "Beluran",
+    "region": "Sabah",
+    "longitude": 117.5561,
+    "latitude": 5.8861,
+    "aliases": ["Labuk Sugut"]
+  },
+  {
+    "id": "kalabakan",
+    "name": "Kalabakan",
+    "region": "Sabah",
+    "longitude": 117.4833,
+    "latitude": 4.4167,
+    "aliases": []
+  },
+  {
+    "id": "keningau",
+    "name": "Keningau",
+    "region": "Sabah",
+    "longitude": 116.1602,
+    "latitude": 5.3378,
+    "aliases": []
+  },
+  {
+    "id": "kinabatangan",
+    "name": "Kinabatangan",
+    "region": "Sabah",
+    "longitude": 117.8500,
+    "latitude": 5.5900,
+    "aliases": ["Sukau", "Kota Kinabatangan"]
+  },
+  {
+    "id": "kota-belud",
+    "name": "Kota Belud",
+    "region": "Sabah",
+    "longitude": 116.4305,
+    "latitude": 6.3510,
+    "aliases": ["Mantanani"]
+  },
+  {
+    "id": "kota-marudu",
+    "name": "Kota Marudu",
+    "region": "Sabah",
+    "longitude": 116.7744,
+    "latitude": 6.4964,
+    "aliases": []
+  },
+  {
+    "id": "kuala-penyu",
+    "name": "Kuala Penyu",
+    "region": "Sabah",
+    "longitude": 115.5964,
+    "latitude": 5.5728,
+    "aliases": ["Menumbok", "Pulau Tiga"]
+  },
+  {
+    "id": "kudat",
+    "name": "Kudat",
+    "region": "Sabah",
+    "longitude": 116.8466,
+    "latitude": 6.8831,
+    "aliases": ["Tip of Borneo", "Simpang Mengayau"]
+  },
+  {
+    "id": "kunak",
+    "name": "Kunak",
+    "region": "Sabah",
+    "longitude": 118.2464,
+    "latitude": 4.6844,
+    "aliases": []
+  },
+  {
+    "id": "lahad-datu",
+    "name": "Lahad Datu",
+    "region": "Sabah",
+    "longitude": 118.3270,
+    "latitude": 5.0268,
+    "aliases": ["Danum Valley", "Tabin"]
+  },
+  {
+    "id": "nabawan",
+    "name": "Nabawan",
+    "region": "Sabah",
+    "longitude": 116.4333,
+    "latitude": 5.0417,
+    "aliases": ["Pensiangan"]
+  },
+  {
+    "id": "papar",
+    "name": "Papar",
+    "region": "Sabah",
+    "longitude": 115.9333,
+    "latitude": 5.7333,
+    "aliases": ["Kinarut", "Bongawan", "Kimanis"]
+  },
+  {
+    "id": "penampang",
+    "name": "Penampang",
+    "region": "Sabah",
+    "longitude": 116.1100,
+    "latitude": 5.9089,
+    "aliases": ["Donggongon"]
+  },
+  {
+    "id": "pitas",
+    "name": "Pitas",
+    "region": "Sabah",
+    "longitude": 117.0333,
+    "latitude": 6.7167,
+    "aliases": []
+  },
+  {
+    "id": "putatan",
+    "name": "Putatan",
+    "region": "Sabah",
+    "longitude": 116.0500,
+    "latitude": 5.8842,
+    "aliases": []
+  },
+  {
+    "id": "ranau",
+    "name": "Ranau",
+    "region": "Sabah",
+    "longitude": 116.6641,
+    "latitude": 5.9538,
+    "aliases": ["Kundasang", "Mount Kinabalu", "Poring"]
+  },
+  {
+    "id": "sandakan",
+    "name": "Sandakan",
+    "region": "Sabah",
+    "longitude": 118.1179,
+    "latitude": 5.8402,
+    "aliases": ["Sepilok"]
+  },
+  {
+    "id": "semporna",
+    "name": "Semporna",
+    "region": "Sabah",
+    "longitude": 118.6112,
+    "latitude": 4.4818,
+    "aliases": ["Sipadan", "Mabul", "Bohey Dulang"]
+  },
+  {
+    "id": "sipitang",
+    "name": "Sipitang",
+    "region": "Sabah",
+    "longitude": 115.5514,
+    "latitude": 5.0781,
+    "aliases": ["Long Pasia"]
+  },
+  {
+    "id": "tambunan",
+    "name": "Tambunan",
+    "region": "Sabah",
+    "longitude": 116.3667,
+    "latitude": 5.6667,
+    "aliases": []
+  },
+  {
+    "id": "tawau",
+    "name": "Tawau",
+    "region": "Sabah",
+    "longitude": 117.8912,
+    "latitude": 4.2447,
+    "aliases": []
+  },
+  {
+    "id": "telupid",
+    "name": "Telupid",
+    "region": "Sabah",
+    "longitude": 117.1319,
+    "latitude": 5.6292,
+    "aliases": []
+  },
+  {
+    "id": "tenom",
+    "name": "Tenom",
+    "region": "Sabah",
+    "longitude": 115.9453,
+    "latitude": 5.1258,
+    "aliases": ["Padas"]
+  },
+  {
+    "id": "tongod",
+    "name": "Tongod",
+    "region": "Sabah",
+    "longitude": 116.9667,
+    "latitude": 5.2667,
+    "aliases": ["Maliau Basin"]
+  },
+  {
+    "id": "tuaran",
+    "name": "Tuaran",
+    "region": "Sabah",
+    "longitude": 116.2333,
+    "latitude": 6.1783,
+    "aliases": ["Tamparuli", "Kiulu"]
+  },
+
+  {
+    "id": "kuching",
+    "name": "Kuching",
+    "region": "Sarawak",
+    "longitude": 110.3592,
+    "latitude": 1.5533,
+    "aliases": ["Sarawak", "Santubong", "Bako", "Damai"],
+    "isDefaultForRegion": true
+  },
+  {
+    "id": "asajaya",
+    "name": "Asajaya",
+    "region": "Sarawak",
+    "longitude": 110.6167,
+    "latitude": 1.5667,
+    "aliases": []
+  },
+  {
+    "id": "bau",
+    "name": "Bau",
+    "region": "Sarawak",
+    "longitude": 110.1500,
+    "latitude": 1.4167,
+    "aliases": ["Tasik Biru", "Fairy Cave"]
+  },
+  {
+    "id": "belaga",
+    "name": "Belaga",
+    "region": "Sarawak",
+    "longitude": 113.7833,
+    "latitude": 2.7000,
+    "aliases": ["Bakun"]
+  },
+  {
+    "id": "beluru",
+    "name": "Beluru",
+    "region": "Sarawak",
+    "longitude": 114.0833,
+    "latitude": 3.9833,
+    "aliases": ["Bakong"]
+  },
+  {
+    "id": "betong",
+    "name": "Betong",
+    "region": "Sarawak",
+    "longitude": 111.5269,
+    "latitude": 1.4114,
+    "aliases": []
+  },
+  {
+    "id": "bintulu",
+    "name": "Bintulu",
+    "region": "Sarawak",
+    "longitude": 113.0333,
+    "latitude": 3.1667,
+    "aliases": ["Similajau"]
+  },
+  {
+    "id": "bukit-mabong",
+    "name": "Bukit Mabong",
+    "region": "Sarawak",
+    "longitude": 113.3667,
+    "latitude": 2.0167,
+    "aliases": []
+  },
+  {
+    "id": "dalat",
+    "name": "Dalat",
+    "region": "Sarawak",
+    "longitude": 111.9333,
+    "latitude": 2.7333,
+    "aliases": []
+  },
+  {
+    "id": "daro",
+    "name": "Daro",
+    "region": "Sarawak",
+    "longitude": 111.4167,
+    "latitude": 2.5167,
+    "aliases": []
+  },
+  {
+    "id": "gedong",
+    "name": "Gedong",
+    "region": "Sarawak",
+    "longitude": 110.7000,
+    "latitude": 1.2667,
+    "aliases": []
+  },
+  {
+    "id": "julau",
+    "name": "Julau",
+    "region": "Sarawak",
+    "longitude": 111.9167,
+    "latitude": 2.0167,
+    "aliases": []
+  },
+  {
+    "id": "kabong",
+    "name": "Kabong",
+    "region": "Sarawak",
+    "longitude": 111.1167,
+    "latitude": 1.8167,
+    "aliases": []
+  },
+  {
+    "id": "kanowit",
+    "name": "Kanowit",
+    "region": "Sarawak",
+    "longitude": 112.1500,
+    "latitude": 2.1000,
+    "aliases": []
+  },
+  {
+    "id": "kapit",
+    "name": "Kapit",
+    "region": "Sarawak",
+    "longitude": 112.9333,
+    "latitude": 2.0167,
+    "aliases": []
+  },
+  {
+    "id": "lawas",
+    "name": "Lawas",
+    "region": "Sarawak",
+    "longitude": 115.4086,
+    "latitude": 4.8594,
+    "aliases": ["Ba'kelalan"]
+  },
+  {
+    "id": "limbang",
+    "name": "Limbang",
+    "region": "Sarawak",
+    "longitude": 115.0000,
+    "latitude": 4.7500,
+    "aliases": []
+  },
+  {
+    "id": "lubok-antu",
+    "name": "Lubok Antu",
+    "region": "Sarawak",
+    "longitude": 111.8333,
+    "latitude": 1.0500,
+    "aliases": ["Batang Ai"]
+  },
+  {
+    "id": "lundu",
+    "name": "Lundu",
+    "region": "Sarawak",
+    "longitude": 109.8500,
+    "latitude": 1.6667,
+    "aliases": ["Sematan", "Telok Melano"]
+  },
+  {
+    "id": "marudi",
+    "name": "Marudi",
+    "region": "Sarawak",
+    "longitude": 114.3167,
+    "latitude": 4.1833,
+    "aliases": ["Baram", "Mulu", "Bario"]
+  },
+  {
+    "id": "matu",
+    "name": "Matu",
+    "region": "Sarawak",
+    "longitude": 111.5333,
+    "latitude": 2.6667,
+    "aliases": []
+  },
+  {
+    "id": "meradong",
+    "name": "Meradong",
+    "region": "Sarawak",
+    "longitude": 111.6333,
+    "latitude": 2.1667,
+    "aliases": ["Bintangor"]
+  },
+  {
+    "id": "miri",
+    "name": "Miri",
+    "region": "Sarawak",
+    "longitude": 113.9914,
+    "latitude": 4.3995,
+    "aliases": ["Niah", "Lambir"]
+  },
+  {
+    "id": "mukah",
+    "name": "Mukah",
+    "region": "Sarawak",
+    "longitude": 112.0914,
+    "latitude": 2.8981,
+    "aliases": ["Balingian"]
+  },
+  {
+    "id": "pakan",
+    "name": "Pakan",
+    "region": "Sarawak",
+    "longitude": 111.6833,
+    "latitude": 1.8833,
+    "aliases": []
+  },
+  {
+    "id": "pusa",
+    "name": "Pusa",
+    "region": "Sarawak",
+    "longitude": 111.2833,
+    "latitude": 1.6167,
+    "aliases": []
+  },
+  {
+    "id": "samarahan",
+    "name": "Samarahan",
+    "region": "Sarawak",
+    "longitude": 110.4989,
+    "latitude": 1.4597,
+    "aliases": ["Kota Samarahan"]
+  },
+  {
+    "id": "saratok",
+    "name": "Saratok",
+    "region": "Sarawak",
+    "longitude": 111.3333,
+    "latitude": 1.7500,
+    "aliases": []
+  },
+  {
+    "id": "sarikei",
+    "name": "Sarikei",
+    "region": "Sarawak",
+    "longitude": 111.5228,
+    "latitude": 2.1267,
+    "aliases": []
+  },
+  {
+    "id": "sebauh",
+    "name": "Sebauh",
+    "region": "Sarawak",
+    "longitude": 113.2667,
+    "latitude": 3.1167,
+    "aliases": []
+  },
+  {
+    "id": "selangau",
+    "name": "Selangau",
+    "region": "Sarawak",
+    "longitude": 112.3167,
+    "latitude": 2.5167,
+    "aliases": []
+  },
+  {
+    "id": "serian",
+    "name": "Serian",
+    "region": "Sarawak",
+    "longitude": 110.5667,
+    "latitude": 1.1667,
+    "aliases": []
+  },
+  {
+    "id": "sibu",
+    "name": "Sibu",
+    "region": "Sarawak",
+    "longitude": 111.8295,
+    "latitude": 2.2873,
+    "aliases": []
+  },
+  {
+    "id": "siburan",
+    "name": "Siburan",
+    "region": "Sarawak",
+    "longitude": 110.4000,
+    "latitude": 1.3667,
+    "aliases": ["Semenggoh"]
+  },
+  {
+    "id": "simunjan",
+    "name": "Simunjan",
+    "region": "Sarawak",
+    "longitude": 110.7500,
+    "latitude": 1.3833,
+    "aliases": []
+  },
+  {
+    "id": "song",
+    "name": "Song",
+    "region": "Sarawak",
+    "longitude": 112.5500,
+    "latitude": 2.0000,
+    "aliases": []
+  },
+  {
+    "id": "sri-aman",
+    "name": "Sri Aman",
+    "region": "Sarawak",
+    "longitude": 111.4622,
+    "latitude": 1.2375,
+    "aliases": ["Simanggang"]
+  },
+  {
+    "id": "subis",
+    "name": "Subis",
+    "region": "Sarawak",
+    "longitude": 113.7500,
+    "latitude": 3.8167,
+    "aliases": ["Batu Niah", "Bekenu"]
+  },
+  {
+    "id": "tanjung-manis",
+    "name": "Tanjung Manis",
+    "region": "Sarawak",
+    "longitude": 111.3450,
+    "latitude": 2.1483,
+    "aliases": ["Belawai"]
+  },
+  {
+    "id": "tatau",
+    "name": "Tatau",
+    "region": "Sarawak",
+    "longitude": 112.8500,
+    "latitude": 2.8833,
+    "aliases": []
+  },
+  {
+    "id": "tebedu",
+    "name": "Tebedu",
+    "region": "Sarawak",
+    "longitude": 110.3667,
+    "latitude": 1.0167,
+    "aliases": []
+  },
+  {
+    "id": "telang-usan",
+    "name": "Telang Usan",
+    "region": "Sarawak",
+    "longitude": 114.6833,
+    "latitude": 3.4667,
+    "aliases": ["Long Lama"]
+  },
+
+  {
+    "id": "shah-alam",
+    "name": "Shah Alam",
+    "region": "Selangor",
+    "longitude": 101.5183,
+    "latitude": 3.0738,
+    "aliases": ["Selangor"],
+    "isDefaultForRegion": true
+  },
+  {
+    "id": "gombak",
+    "name": "Gombak",
+    "region": "Selangor",
+    "longitude": 101.6533,
+    "latitude": 3.2535,
+    "aliases": ["Batu Caves", "Rawang", "Selayang", "Ampang"]
+  },
+  {
+    "id": "hulu-langat",
+    "name": "Hulu Langat",
+    "region": "Selangor",
+    "longitude": 101.8158,
+    "latitude": 3.1128,
+    "aliases": ["Kajang", "Bangi", "Cheras", "Semenyih", "Bandar Baru Bangi"]
+  },
+  {
+    "id": "hulu-selangor",
+    "name": "Hulu Selangor",
+    "region": "Selangor",
+    "longitude": 101.6589,
+    "latitude": 3.5625,
+    "aliases": ["Kuala Kubu Bharu", "KKB", "Batang Kali", "Serendah"]
+  },
+  {
+    "id": "klang",
+    "name": "Klang",
+    "region": "Selangor",
+    "longitude": 101.4456,
+    "latitude": 3.0449,
+    "aliases": ["Port Klang", "Pelabuhan Klang", "Pulau Ketam"]
+  },
+  {
+    "id": "kuala-langat",
+    "name": "Kuala Langat",
+    "region": "Selangor",
+    "longitude": 101.5019,
+    "latitude": 2.8136,
+    "aliases": ["Banting", "Morib", "Carey Island", "Telok Panglima Garang"]
+  },
+  {
+    "id": "kuala-selangor",
+    "name": "Kuala Selangor",
+    "region": "Selangor",
+    "longitude": 101.2489,
+    "latitude": 3.3400,
+    "aliases": ["Sekinchan", "Tanjong Karang", "Sky Mirror", "Sasaran"]
+  },
+  {
+    "id": "petaling",
+    "name": "Petaling",
+    "region": "Selangor",
+    "longitude": 101.6067,
+    "latitude": 3.1073,
+    "aliases": ["Petaling Jaya", "PJ", "Subang Jaya", "Subang", "Puchong", "Damansara", "Sungai Buloh"]
+  },
+  {
+    "id": "sabak-bernam",
+    "name": "Sabak Bernam",
+    "region": "Selangor",
+    "longitude": 100.9869,
+    "latitude": 3.7694,
+    "aliases": ["Sungai Besar"]
+  },
+  {
+    "id": "sepang",
+    "name": "Sepang",
+    "region": "Selangor",
+    "longitude": 101.7497,
+    "latitude": 2.6903,
+    "aliases": ["KLIA", "Cyberjaya", "Bagan Lalang", "Salak Tinggi"]
+  },
+
+  {
+    "id": "kuala-terengganu",
+    "name": "Kuala Terengganu",
+    "region": "Terengganu",
+    "longitude": 103.1408,
+    "latitude": 5.3296,
+    "aliases": ["KT", "Terengganu"],
+    "isDefaultForRegion": true
+  },
+  {
+    "id": "besut",
+    "name": "Besut",
+    "region": "Terengganu",
+    "longitude": 102.5519,
+    "latitude": 5.8331,
+    "aliases": ["Kuala Besut", "Jerteh", "Perhentian", "Pulau Perhentian"]
+  },
+  {
+    "id": "dungun",
+    "name": "Dungun",
+    "region": "Terengganu",
+    "longitude": 103.4219,
+    "latitude": 4.7567,
+    "aliases": ["Kuala Dungun", "Tenggol", "Paka"]
+  },
+  {
+    "id": "hulu-terengganu",
+    "name": "Hulu Terengganu",
+    "region": "Terengganu",
+    "longitude": 103.0117,
+    "latitude": 5.0717,
+    "aliases": ["Kuala Berang", "Tasik Kenyir", "Kenyir"]
+  },
+  {
+    "id": "kemaman",
+    "name": "Kemaman",
+    "region": "Terengganu",
+    "longitude": 103.4167,
+    "latitude": 4.2333,
+    "aliases": ["Chukai", "Kerteh", "Kemasik"]
+  },
+  {
+    "id": "kuala-nerus",
+    "name": "Kuala Nerus",
+    "region": "Terengganu",
+    "longitude": 103.0833,
+    "latitude": 5.3833,
+    "aliases": ["Gong Badak", "Redang", "Pulau Redang"]
+  },
+  {
+    "id": "marang",
+    "name": "Marang",
+    "region": "Terengganu",
+    "longitude": 103.2058,
+    "latitude": 5.2056,
+    "aliases": ["Pulau Kapas", "Kapas"]
+  },
+  {
+    "id": "setiu",
+    "name": "Setiu",
+    "region": "Terengganu",
+    "longitude": 102.7422,
+    "latitude": 5.5228,
+    "aliases": ["Bandar Permaisuri", "Setiu Wetlands"]
+  }
+]

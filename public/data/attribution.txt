@@ -1,0 +1,30 @@
+Once Upon a Miles — Map Data & Asset Attribution
+
+1. Malaysia Administrative Boundaries (public/data/malaysia-adm1.geojson)
+   Dataset: geoBoundaries gbOpen MYS ADM1 (simplified)
+   Boundary ID: MYS-ADM1-15666254
+   Administrative Units: 16 (13 States and 3 Federal Territories of Malaysia)
+   Source: OpenStreetMap, Wambacher (https://wambachers-osm.website/boundaries/)
+   License: Open Data Commons Open Database License 1.0 (ODbL 1.0)
+   License URL: https://www.openstreetmap.org/copyright
+
+2. Surrounding Regional Land Context (public/data/surrounding-sea.geojson)
+   Dataset: Natural Earth 1:50m Admin 0 Countries (clipped to Southeast Asia context)
+   License: Public Domain (https://www.naturalearthdata.com/about/terms-of-use/)
+
+3. Curated Destinations Gazetteer (public/data/destinations.json)
+   26 curated Malaysian cities, islands, and representative state/territory capitals covering
+   all 13 states and 3 federal territories. Stored in GeoJSON [longitude, latitude] order.
+
+4. Sample Photography (public/assets/demo/*)
+   9 original travel images generated specifically for Once Upon a Miles
+   (sample-selfie.jpg, opening-cover.jpg, kota-bharu.jpg, kelantan-market.jpg,
+   kuala-lumpur.jpg, kuala-lumpur-street.jpg, george-town.jpg, kota-kinabalu.jpg, kuching.jpg).
+   Not scraped from third-party sources.
+
+5. Original Bundled Soundtracks (src/lib/audioLibrary.ts)
+   Original procedurally synthesized royalty-free Web Audio loops authored for Once Upon a Miles.
+
+6. Typography & Icons
+   Font: Plus Jakarta Sans (SIL Open Font License 1.1, locally bundled via Fontsource)
+   Icons: Lucide Icons (ISC License) and custom airplane SVG (public/assets/plane.svg)

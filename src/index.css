@@ -1,0 +1,387 @@
+@import "tailwindcss";
+@import "@fontsource/plus-jakarta-sans/400.css";
+@import "@fontsource/plus-jakarta-sans/500.css";
+@import "@fontsource/plus-jakarta-sans/600.css";
+@import "@fontsource/plus-jakarta-sans/700.css";
+@import "@fontsource/plus-jakarta-sans/800.css";
+@import "@fontsource/caveat/600.css";
+@import "@fontsource/caveat/700.css";
+@import "@fontsource/jetbrains-mono/500.css";
+@import "@fontsource/jetbrains-mono/600.css";
+
+:root {
+  --map-desk: #F1EFEA;
+  --map-paper: #FCFBF7;
+  --map-indigo: #4A3B8F;
+  --map-indigo-dark: #2E2360;
+  --map-pink: #F2A2D4;
+  --map-pink-soft: #FCE6F4;
+  --map-sky: #6EC3E8;
+  --map-sky-soft: #E6F5FC;
+  --map-leaf: #6AB87A;
+  --map-leaf-soft: #E7F6EA;
+  --map-muted: #6C638F;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    min-height: 100%;
+    background-color: var(--map-desk);
+    color: var(--map-indigo-dark);
+    font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  button:focus-visible,
+  input:focus-visible,
+  a:focus-visible,
+  [tabindex]:focus-visible {
+    outline: 2.5px solid var(--map-sky);
+    outline-offset: 2px;
+  }
+}
+
+.font-sketch {
+  font-family: "Caveat", cursive;
+}
+
+.font-mono-map {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+}
+
+/* Folded tourist-map paper surface with delicate vertical fold creases */
+.map-folded-paper {
+  background-color: #FCFBF7;
+  background-image:
+    linear-gradient(
+      to right,
+      transparent calc(25% - 0.5px),
+      rgba(74, 59, 143, 0.08) 25%,
+      transparent calc(25% + 0.5px),
+      transparent calc(50% - 0.5px),
+      rgba(74, 59, 143, 0.08) 50%,
+      transparent calc(50% + 0.5px),
+      transparent calc(75% - 0.5px),
+      rgba(74, 59, 143, 0.08) 75%,
+      transparent calc(75% + 0.5px)
+    );
+}
+
+/* Editorial illustrated map card */
+.map-card {
+  background-color: #FFFFFF;
+  border: 2px solid #4A3B8F;
+  border-radius: 12px;
+  box-shadow: 4px 4px 0 rgba(74, 59, 143, 0.14);
+}
+
+.map-subpanel {
+  background-color: #FCFBF7;
+  border: 1.5px dashed rgba(74, 59, 143, 0.35);
+  border-radius: 10px;
+}
+
+/* Sky-blue hand-cut sticker frame echoing the reference archival photo cutouts */
+.map-sticker-frame {
+  background-color: #FFFFFF;
+  border: 3px solid #6EC3E8;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(74, 59, 143, 0.12);
+}
+
+/* Signature notched rose-pink map ribbon banner */
+.map-ribbon {
+  background-color: #F2A2D4;
+  color: #2E2360;
+  clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 50%, calc(100% - 12px) 100%, 0 100%, 8px 50%);
+}
+
+/* Primary indigo button with playful pink gradient bloom on hover */
+.map-btn-primary {
+  background: #4A3B8F;
+  color: #FFFFFF;
+  border: 2px solid #4A3B8F;
+  border-radius: 9999px;
+  box-shadow: 3px 3px 0 #F2A2D4;
+  transition: transform 180ms ease, background 220ms ease, box-shadow 180ms ease, border-color 180ms ease;
+}
+
+.map-btn-primary:hover:not(:disabled) {
+  background: linear-gradient(135deg, #F287C9 0%, #E063B6 48%, #6D4CC2 100%);
+  border-color: #4A3B8F;
+  transform: translate(-1.5px, -2px) scale(1.02);
+  box-shadow: 5px 5px 0 #6EC3E8;
+}
+
+.map-btn-primary:active:not(:disabled) {
+  transform: translate(1px, 1px) scale(0.99);
+  box-shadow: 1px 1px 0 #F2A2D4;
+}
+
+/* Secondary crisp map-paper button with soft pink gradient hover */
+.map-btn-secondary {
+  background: #FFFFFF;
+  color: #4A3B8F;
+  border: 2px solid #4A3B8F;
+  border-radius: 9999px;
+  transition: background 180ms ease, color 180ms ease, transform 150ms ease, box-shadow 180ms ease;
+}
+
+.map-btn-secondary:hover:not(:disabled) {
+  background: linear-gradient(135deg, #FFF0F9 0%, #F6BEE1 100%);
+  color: #2E2360;
+  transform: translateY(-1px);
+  box-shadow: 2px 2px 0 #4A3B8F;
+}
+
+/* Interactive homepage hero card & legend badges with pink gradient hover */
+.map-hero-card {
+  transition: transform 220ms ease, box-shadow 220ms ease, background 240ms ease;
+}
+
+.map-hero-card:hover {
+  background: linear-gradient(155deg, #FFFFFF 0%, #FFF7FC 62%, #FCE6F4 100%);
+  box-shadow: 6px 6px 0 rgba(242, 162, 212, 0.85), 8px 8px 0 rgba(74, 59, 143, 0.16);
+}
+
+.map-legend-pill {
+  transition: transform 180ms ease, background 200ms ease, border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.map-legend-pill:hover {
+  transform: translateY(-2px) rotate(-0.8deg);
+  background: linear-gradient(135deg, #FFF2FA 0%, #F5B2DC 100%);
+  border-color: #4A3B8F;
+  box-shadow: 2px 2px 0 #4A3B8F;
+}
+
+.map-landmark-sticker {
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), filter 220ms ease;
+}
+
+.map-landmark-sticker:hover {
+  transform: translateY(-4px) scale(1.08) rotate(-2deg);
+  filter: drop-shadow(0 6px 10px rgba(242, 135, 201, 0.45));
+}
+
+.map-landmark-sticker:hover .map-landmark-label {
+  background: linear-gradient(135deg, #FFF0F9 0%, #F2A2D4 100%);
+  color: #2E2360;
+}
+
+/* Fun Homepage Hand-Sketched Animations */
+@keyframes map-trail-march {
+  from {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: -34;
+  }
+}
+
+@keyframes sketch-wau-sway {
+  0%, 100% {
+    transform: translateY(0px) rotate(-3deg);
+  }
+  50% {
+    transform: translateY(-7px) rotate(4deg);
+  }
+}
+
+@keyframes sketch-pin-bob {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+@keyframes sketch-compass-wiggle {
+  0%, 100% {
+    transform: rotate(-10deg);
+  }
+  45% {
+    transform: rotate(16deg);
+  }
+  70% {
+    transform: rotate(4deg);
+  }
+}
+
+@keyframes sketch-magnifier-peek {
+  0%, 100% {
+    transform: translate(0px, 0px) rotate(0deg);
+  }
+  50% {
+    transform: translate(3px, -3px) rotate(-6deg);
+  }
+}
+
+@keyframes sketch-float-soft {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes sketch-twinkle {
+  0%, 100% {
+    transform: scale(1) rotate(0deg);
+    opacity: 0.9;
+  }
+  50% {
+    transform: scale(1.22) rotate(14deg);
+    opacity: 1;
+  }
+}
+
+@keyframes sketch-bush-sway {
+  0%, 100% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(2.5deg);
+  }
+}
+
+.map-trail-march {
+  animation: map-trail-march 2.4s linear infinite;
+}
+
+.sketch-wau-sway {
+  animation: sketch-wau-sway 3.8s ease-in-out infinite;
+  transform-origin: center;
+}
+
+.sketch-pin-bob {
+  animation: sketch-pin-bob 2.6s ease-in-out infinite;
+}
+
+.sketch-compass-wiggle {
+  animation: sketch-compass-wiggle 4.6s ease-in-out infinite;
+  transform-origin: center;
+}
+
+.sketch-magnifier-peek {
+  animation: sketch-magnifier-peek 3.4s ease-in-out infinite;
+  transform-origin: center;
+}
+
+.sketch-float-soft {
+  animation: sketch-float-soft 4s ease-in-out infinite;
+}
+
+.sketch-twinkle {
+  animation: sketch-twinkle 2.8s ease-in-out infinite;
+  transform-origin: center;
+}
+
+.sketch-bush-sway {
+  animation: sketch-bush-sway 3.5s ease-in-out infinite;
+  transform-origin: bottom center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .map-trail-march,
+  .sketch-wau-sway,
+  .sketch-pin-bob,
+  .sketch-compass-wiggle,
+  .sketch-magnifier-peek,
+  .sketch-float-soft,
+  .sketch-twinkle,
+  .sketch-bush-sway {
+    animation: none;
+  }
+}
+
+/* Viewport-fitted sizing on desktop so preview & homepage never clip */
+.map-editor-stage-landscape {
+  width: 100%;
+  max-width: 640px;
+}
+
+.map-editor-portrait-screen {
+  height: clamp(220px, 54vh, 490px);
+}
+
+@media (min-width: 1024px) {
+  .map-editor-stage-landscape {
+    max-width: min(640px, 100%, calc((100dvh - 230px) * 4 / 3));
+  }
+
+  .map-editor-portrait-screen {
+    height: clamp(200px, calc(100dvh - 235px), 490px);
+  }
+}
+
+/* Custom illustrated scrollbar for right scrolling column */
+.map-scroll::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.map-scroll::-webkit-scrollbar-track {
+  background: #F4F1EA;
+}
+
+.map-scroll::-webkit-scrollbar-thumb {
+  background: #B9B0DC;
+  border-radius: 9999px;
+}
+
+.map-scroll::-webkit-scrollbar-thumb:hover {
+  background: #4A3B8F;
+}
+
+/* Illustrated timeline range scrubber */
+input[type="range"].timeline-scrubber {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 6px;
+  border-radius: 9999px;
+  background: #E7E2F7;
+  border: 1px solid #4A3B8F;
+  cursor: pointer;
+}
+
+input[type="range"].timeline-scrubber:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+input[type="range"].timeline-scrubber::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 15px;
+  height: 15px;
+  border-radius: 9999px;
+  background: #F2A2D4;
+  border: 2.5px solid #4A3B8F;
+  box-shadow: 0 1px 3px rgba(74, 59, 143, 0.25);
+}
+
+input[type="range"].timeline-scrubber::-moz-range-thumb {
+  width: 15px;
+  height: 15px;
+  border-radius: 9999px;
+  background: #F2A2D4;
+  border: 2.5px solid #4A3B8F;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
+}
