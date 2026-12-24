@@ -18,6 +18,11 @@ interface HomePageProps {
 }
 
 export function HomePage({ hasExistingSession, activeScope, onStartEditor }: HomePageProps) {
+  const prefersReducedMotion =
+    typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
   return (
     <main
       aria-label="Once Upon a Miles illustrated map homepage"
@@ -25,7 +30,7 @@ export function HomePage({ hasExistingSession, activeScope, onStartEditor }: Hom
     >
       {/* Unfolded Tourist-Map Paper Sheet filling the entire homepage on BOTH mobile & desktop */}
       <div className="map-folded-paper relative mx-auto flex w-full max-w-[1360px] flex-1 flex-col items-center justify-between overflow-hidden rounded-2xl border-2 border-[#4A3B8F] px-3 py-3 shadow-[6px_6px_0_rgba(74,59,143,0.14)] sm:px-8 sm:py-6 xl:justify-center">
-        {/* Background Illustrated Map Geometry & Animated Marching Dashed Trail */}
+        {/* Background Illustrated Map Geometry, Marching Trail & Flying Paper Planes */}
         <svg
           viewBox="0 0 1200 640"
           preserveAspectRatio="xMidYMid slice"
@@ -38,6 +43,41 @@ export function HomePage({ hasExistingSession, activeScope, onStartEditor }: Hom
               <stop offset="55%" stopColor="#F2A2D4" stopOpacity="0.54" />
               <stop offset="100%" stopColor="#E68BC7" stopOpacity="0.58" />
             </linearGradient>
+
+            {/* Reusable illustrated folded paper planes (nose pointing +X for rotate="auto") */}
+            <g
+              id="sketch-paper-plane-sky"
+              stroke="#4A3B8F"
+              strokeWidth="1.9"
+              strokeLinejoin="round"
+              strokeLinecap="round"
+            >
+              <polygon points="-15,10 18,0 -6,3" fill="#E6F5FC" />
+              <polygon points="-10,0 18,0 -6,3 -9,8" fill="#6EC3E8" />
+              <polygon points="-16,-11 18,0 -10,0" fill="#FFFFFF" />
+            </g>
+
+            <g
+              id="sketch-paper-plane-pink"
+              stroke="#4A3B8F"
+              strokeWidth="1.9"
+              strokeLinejoin="round"
+              strokeLinecap="round"
+            >
+              <polygon points="-15,10 18,0 -6,3" fill="#FCE6F4" />
+              <polygon points="-10,0 18,0 -6,3 -9,8" fill="#F2A2D4" />
+              <polygon points="-16,-11 18,0 -10,0" fill="#FFFFFF" />
+            </g>
+
+            {/* Two smooth closed swirling loops around the map sheet (invisible paths) */}
+            <path
+              id="plane-swirl-1"
+              d="M140,145 C290,35 565,50 795,95 C1065,145 1145,270 1070,415 C995,555 745,595 520,555 C270,510 55,470 70,310 C80,215 70,195 140,145 Z"
+            />
+            <path
+              id="plane-swirl-2"
+              d="M1055,500 C910,595 620,585 385,535 C120,480 45,355 125,210 C205,70 465,38 710,82 C955,126 1150,185 1135,345 C1125,435 1125,455 1055,500 Z"
+            />
           </defs>
 
           {/* Signature Rose-Pink Polygon Map Area with soft pink gradient */}
@@ -73,6 +113,30 @@ export function HomePage({ hasExistingSession, activeScope, onStartEditor }: Hom
           <circle cx="965" cy="495" r="6" fill="#6EC3E8" opacity="0.78" />
           <circle cx="290" cy="575" r="9" fill="#4A3B8F" opacity="0.22" />
           <circle cx="322" cy="586" r="6" fill="#4A3B8F" opacity="0.22" />
+
+          {/* 2 Clean Sketched Paper Planes Swirling Around the Page */}
+          {prefersReducedMotion ? (
+            <>
+              <use href="#sketch-paper-plane-sky" transform="translate(265 110) rotate(-12) scale(1)" />
+              <use href="#sketch-paper-plane-pink" transform="translate(935 305) rotate(-26) scale(0.92)" />
+            </>
+          ) : (
+            <>
+              <g opacity="0.95">
+                <use href="#sketch-paper-plane-sky" transform="scale(1)" />
+                <animateMotion dur="22s" begin="-3s" repeatCount="indefinite" rotate="auto">
+                  <mpath href="#plane-swirl-1" />
+                </animateMotion>
+              </g>
+
+              <g opacity="0.92">
+                <use href="#sketch-paper-plane-pink" transform="scale(0.88)" />
+                <animateMotion dur="26s" begin="-12s" repeatCount="indefinite" rotate="auto">
+                  <mpath href="#plane-swirl-2" />
+                </animateMotion>
+              </g>
+            </>
+          )}
         </svg>
 
         {/* TOP DECORATION BAR (Mobile/Tablet flow + Desktop absolute corners) */}
@@ -82,7 +146,7 @@ export function HomePage({ hasExistingSession, activeScope, onStartEditor }: Hom
             <div className="sketch-magnifier-peek">
               <SketchMagnifier className="h-10 w-12 sm:h-14 sm:w-16" />
             </div>
-            <span className="font-sketch -ml-1.5 -mt-3.5 rotate-[-6deg] rounded-full px-1.5 text-base font-bold text-[#4A3B8F] transition-colors group-hover:bg-gradient-to-r group-hover:from-[#FFF0F9] group-hover:to-[#F2A2D4] sm:-ml-2 sm:-mt-5 sm:text-xl">
+            <span className="font-sketch -ml-1.5 -mt-3.5 rotate-[-6deg] rounded-full px-1.5 text-xs font-semibold text-[#4A3B8F] transition-colors group-hover:bg-gradient-to-r group-hover:from-[#FFF0F9] group-hover:to-[#F2A2D4] sm:-ml-2 sm:-mt-5 sm:text-sm">
               Where next?
             </span>
           </div>
@@ -204,7 +268,7 @@ export function HomePage({ hasExistingSession, activeScope, onStartEditor }: Hom
               Once Upon a Miles
             </h1>
 
-            <p className="font-sketch mt-1 text-xl font-bold text-[#6C638F] sm:text-2xl">
+            <p className="font-sketch mt-1.5 text-sm font-semibold text-[#6C638F] sm:text-base">
               Not all those who wander are lost. — J.R.R. Tolkien
             </p>
 

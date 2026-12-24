@@ -129,29 +129,28 @@ function makeSettings(patch?: Partial<JourneySettings>): JourneySettings {
 }
 
 function createMockCanvasContext(): CanvasRenderingContext2D {
-  const noop = vi.fn();
   return {
     canvas: { width: 1440, height: 1080 },
-    save: noop,
-    restore: noop,
-    translate: noop,
-    scale: noop,
-    rotate: noop,
-    beginPath: noop,
-    closePath: noop,
-    moveTo: noop,
-    lineTo: noop,
-    arc: noop,
-    arcTo: noop,
-    bezierCurveTo: noop,
-    clip: noop,
-    fill: noop,
-    stroke: noop,
-    fillRect: noop,
-    fillText: noop,
-    strokeText: noop,
-    drawImage: noop,
-    setLineDash: noop,
+    save: vi.fn(),
+    restore: vi.fn(),
+    translate: vi.fn(),
+    scale: vi.fn(),
+    rotate: vi.fn(),
+    beginPath: vi.fn(),
+    closePath: vi.fn(),
+    moveTo: vi.fn(),
+    lineTo: vi.fn(),
+    arc: vi.fn(),
+    arcTo: vi.fn(),
+    bezierCurveTo: vi.fn(),
+    clip: vi.fn(),
+    fill: vi.fn(),
+    stroke: vi.fn(),
+    fillRect: vi.fn(),
+    fillText: vi.fn(),
+    strokeText: vi.fn(),
+    drawImage: vi.fn(),
+    setLineDash: vi.fn(),
     measureText: (txt: string) => ({ width: txt.length * 7 }),
   } as unknown as CanvasRenderingContext2D;
 }
@@ -626,5 +625,138 @@ describe('timeline, motion modes, pace, audio & renderer (Tests 6, 7, 8, 9, 10, 
     expect(drawnDims.some((d) => d.w > d.h * 1.4)).toBe(true);
     expect(drawnDims.some((d) => d.h > d.w * 1.4)).toBe(true);
     expect(drawnDims.some((d) => Math.abs(d.w - d.h) < 1)).toBe(true);
+  });
+
+  it('places notes on the right side in 4:3 landscape and keeps all text clear of titles & watermark in mobile 4:3 and 9:16 reels', () => {
+    const bera = resolveCommittedLocation('Bera, Pahang', catalog, mapModel);
+    expect(bera.status).toBe('resolved');
+    const kl = loc('kuala-lumpur');
+
+    const m1 = makeMedia('n1', 'Bera, Pahang', bera.location!, {
+      width: 1200,
+      height: 900,
+      note: 'Road trip to Bera with family · 14 Mar 2026',
+    });
+    const m2 = makeMedia('n2', 'Kuala Lumpur', kl, {
+      width: 900,
+      height: 1600,
+      note: 'Evening walk at KLCC · 16 Mar 2026',
+    });
+
+    const derived = deriveGroups([m1, m2]);
+    expect(derived.playable).toBe(true);
+    const byId = { n1: m1, n2: m2 };
+    const pts = derived.groups.map((g) => mapModel.project([g.longitude, g.latitude]));
+    const legs = buildRouteLegs(pts);
+    const tl = buildTimeline(derived.groups, legs, byId, { pace: 0.24, hasOpeningPhoto: false });
+    const revealSeg = tl.segments.find((s) => s.phase === 'media_reveal' && s.mediaId === 'n1')!;
+    const revealSample = evaluateTimeline(tl, revealSeg.start + revealSeg.duration * 0.5, 'smooth');
+
+    // 1) Mobile 4:3 landscape preview (narrow 360x270 where footer stacks into 2 rows)
+    const mobile43Ctx = createMockCanvasContext();
+    renderFrame({
+      ctx: mobile43Ctx,
+      viewport: { width: 360, height: 270 },
+      mapModel,
+      settings: makeSettings({ openingPhoto: null, aspectRatio: '4:3' }),
+      groups: derived.groups,
+      mediaById: byId,
+      groupPoints: pts,
+      legs,
+      timelineSample: revealSample,
+      reducedMotion: false,
+    });
+
+    const m43Text = (mobile43Ctx.fillText as unknown as ReturnType<typeof vi.fn>).mock.calls;
+    const m43Img = (mobile43Ctx.drawImage as unknown as ReturnType<typeof vi.fn>).mock.calls.filter(
+      (c) => c.length === 5,
+    );
+    const photoCall43 = m43Img[m43Img.length - 1];
+    const photoRight43 = Number(photoCall43[1]) + Number(photoCall43[3]);
+    const photoBottom43 = Number(photoCall43[2]) + Number(photoCall43[4]);
+
+    const wmCall43 = m43Text.find((c) => c[0] === 'made by @arienaworks')!;
+    const attrCall43 = m43Text.find((c) => typeof c[0] === 'string' && c[0].includes('geoBoundaries'))!;
+    const cityCall43 = m43Text.find((c) => c[0] === 'Bera, Pahang')!;
+    const noteCalls43 = m43Text.filter(
+      (c) =>
+        typeof c[0] === 'string' &&
+        (c[0].includes('Road') || c[0].includes('Bera with') || c[0].includes('2026')) &&
+        c[0] !== 'my 2026' &&
+        c[0] !== 'Bera, Pahang',
+    );
+
+    expect(wmCall43).toBeDefined();
+    expect(attrCall43).toBeDefined();
+    expect(cityCall43).toBeDefined();
+    expect(noteCalls43.length).toBeGreaterThan(0);
+
+    // Note must be placed on the RIGHT side of the enlarged photo in 4:3 landscape
+    for (const nc of noteCalls43) {
+      expect(Number(nc[1])).toBeGreaterThan(photoRight43);
+      expect(Number(nc[2])).toBeLessThan(Number(wmCall43[2]) - 12);
+    }
+    // City pill must sit cleanly below photo and strictly above the stacked watermark
+    expect(Number(cityCall43[2])).toBeGreaterThan(photoBottom43);
+    expect(Number(cityCall43[2])).toBeLessThan(Number(wmCall43[2]) - 12);
+    expect(Number(wmCall43[2])).toBeLessThan(Number(attrCall43[2]));
+
+    // 2) Portrait / Reel 9:16 (both narrow mobile 220x391 and export 1080x1920)
+    for (const reelVp of [
+      { width: 220, height: 391 },
+      { width: 1080, height: 1920 },
+    ]) {
+      const reelCtx = createMockCanvasContext();
+      renderFrame({
+        ctx: reelCtx,
+        viewport: reelVp,
+        mapModel,
+        settings: makeSettings({ openingPhoto: null, aspectRatio: '9:16' }),
+        groups: derived.groups,
+        mediaById: byId,
+        groupPoints: pts,
+        legs,
+        timelineSample: revealSample,
+        reducedMotion: false,
+      });
+
+      const reelText = (reelCtx.fillText as unknown as ReturnType<typeof vi.fn>).mock.calls;
+      const reelImgs = (reelCtx.drawImage as unknown as ReturnType<typeof vi.fn>).mock.calls.filter(
+        (c) => c.length === 5,
+      );
+      const photoReel = reelImgs[reelImgs.length - 1];
+      const photoTopReel = Number(photoReel[2]);
+      const photoBottomReel = Number(photoReel[2]) + Number(photoReel[4]);
+
+      const titleReel = reelText.find((c) => c[0] === 'my 2026')!;
+      const cityReel = reelText.find((c) => c[0] === 'Bera, Pahang')!;
+      const wmReel = reelText.find((c) => c[0] === 'made by @arienaworks')!;
+      const attrReel = reelText.find(
+        (c) => typeof c[0] === 'string' && c[0].includes('geoBoundaries'),
+      )!;
+      const noteCallsReel = reelText.filter(
+        (c) =>
+          typeof c[0] === 'string' &&
+          (c[0].includes('Road') || c[0].includes('family') || c[0].includes('Mar 2026')) &&
+          c[0] !== 'my 2026' &&
+          c[0] !== 'Bera, Pahang',
+      );
+
+      expect(titleReel).toBeDefined();
+      expect(cityReel).toBeDefined();
+      expect(wmReel).toBeDefined();
+      expect(attrReel).toBeDefined();
+      expect(noteCallsReel.length).toBeGreaterThan(0);
+
+      // Strict top-to-bottom non-overlapping vertical order:
+      // Top Title < Photo < City Pill < Note Lines < Watermark < GeoBoundaries Attribution
+      expect(photoTopReel).toBeGreaterThan(Number(titleReel[2]));
+      expect(Number(cityReel[2])).toBeGreaterThan(photoBottomReel);
+      for (const nc of noteCallsReel) {
+        expect(Number(nc[2])).toBeGreaterThan(Number(cityReel[2]));
+        expect(Number(nc[2])).toBeLessThan(Number(wmReel[2]) - 12);
+      }
+      expect(Number(wmReel[2])).toBeLessThan(Number(attrReel[2]));
+    }
   });
 });

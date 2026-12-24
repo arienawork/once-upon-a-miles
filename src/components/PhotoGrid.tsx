@@ -132,7 +132,7 @@ export function PhotoGrid({
           <span className="text-base font-extrabold text-[#4A3B8F]">
             {isUploading ? 'Loading your media…' : 'Add Your Own Photos & Videos'}
           </span>
-          <span className="font-sketch text-lg font-bold text-[#6C638F]">
+          <span className="font-sketch text-sm font-semibold text-[#6C638F]">
             click or drag &amp; drop onto your map sheet
           </span>
           <span className="max-w-sm text-[11px] text-[#574E7D]">

@@ -57,6 +57,155 @@ function fitAspectDimensions(
   return { width: Math.max(6, w), height: Math.max(6, h) };
 }
 
+interface ChromeLayoutMetrics {
+  isPortrait: boolean;
+  safeTitleTop: number;
+  safeTitleSide: number;
+  titleFontSize: number;
+  safeContentTop: number;
+  safeContentBottom: number;
+  footerTopY: number;
+  footerSide: number;
+  bottomY: number;
+  watermarkY: number;
+  usableW: number;
+  footerFontPx: number;
+  footerFont: string;
+  watermarkText: string;
+  attributionText: string;
+  wmW: number;
+  minGap: number;
+  fitsSingleRow: boolean;
+}
+
+/**
+ * Single source of truth for top title and bottom watermark/attribution safe zones
+ * so photos, city pills, notes, pins, and collage tiles NEVER overlap the watermark or titles
+ * on mobile 4:3, desktop 4:3, or 9:16 portrait reels.
+ */
+function computeChromeLayout(
+  ctx: CanvasRenderingContext2D,
+  viewport: ViewportSize,
+  mapModel: MalaysiaMapModel,
+  settings: JourneySettings,
+  unitScale: number,
+): ChromeLayoutMetrics {
+  const isPortrait = viewport.height > viewport.width;
+  const safeTitleTop = Math.round((isPortrait ? 42 : 24) * unitScale);
+  const safeTitleSide = Math.round(28 * unitScale);
+  const titleFontSize = Math.round((isPortrait ? 24 : 22) * unitScale);
+
+  const hasTopTitles = Boolean(settings.leftTitle.trim() || settings.rightTitle.trim());
+  const safeContentTop = hasTopTitles
+    ? safeTitleTop + titleFontSize + Math.max(8, Math.round(12 * unitScale))
+    : Math.max(12, Math.round(16 * unitScale));
+
+  const footerSide = Math.max(10, Math.round(22 * unitScale));
+  const safeBottom = Math.max(8, Math.round((isPortrait ? 18 : 12) * unitScale));
+  const bottomY = viewport.height - safeBottom;
+  const usableW = Math.max(80, viewport.width - footerSide * 2);
+
+  const watermarkText = 'made by @arienaworks';
+  const attributionText = mapModel.scope === 'world' ? WORLD_MAP_ATTRIBUTION : MAP_ATTRIBUTION;
+  const footerFontPx = Math.max(8, Math.round(8.8 * unitScale));
+  const footerFont = `500 ${footerFontPx}px "Plus Jakarta Sans", system-ui, sans-serif`;
+
+  ctx.save();
+  ctx.font = footerFont;
+  const wmW = ctx.measureText(watermarkText).width;
+  const attrW = ctx.measureText(attributionText).width;
+  ctx.restore();
+
+  const minGap = Math.max(12, Math.round(16 * unitScale));
+  const fitsSingleRow = !isPortrait && wmW + attrW + minGap <= usableW;
+
+  const rowGap = Math.max(11, Math.round(footerFontPx + 4 * unitScale));
+  const watermarkY = fitsSingleRow ? bottomY : bottomY - rowGap;
+  const footerTopY = watermarkY - footerFontPx - Math.max(4, Math.round(5 * unitScale));
+  const safeContentBottom = footerTopY - Math.max(8, Math.round(10 * unitScale));
+
+  return {
+    isPortrait,
+    safeTitleTop,
+    safeTitleSide,
+    titleFontSize,
+    safeContentTop,
+    safeContentBottom,
+    footerTopY,
+    footerSide,
+    bottomY,
+    watermarkY,
+    usableW,
+    footerFontPx,
+    footerFont,
+    watermarkText,
+    attributionText,
+    wmW,
+    minGap,
+    fitsSingleRow,
+  };
+}
+
+/** Wraps text cleanly into up to maxLines within maxWidth using the current ctx.font */
+function wrapTextLines(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  maxWidth: number,
+  maxLines: number,
+): string[] {
+  const clean = text.replace(/\s+/g, ' ').trim();
+  if (!clean) return [];
+  const limitW = Math.max(24, maxWidth);
+  const words = clean.split(' ');
+  const lines: string[] = [];
+  let current = '';
+
+  const pushWord = (word: string) => {
+    if (!current) {
+      if (ctx.measureText(word).width <= limitW) {
+        current = word;
+        return;
+      }
+      // Break an extra-long single token cleanly by character
+      let chunk = '';
+      for (const ch of word) {
+        if (chunk && ctx.measureText(chunk + ch).width > limitW) {
+          lines.push(chunk);
+          chunk = ch;
+        } else {
+          chunk += ch;
+        }
+      }
+      current = chunk;
+      return;
+    }
+
+    const candidate = `${current} ${word}`;
+    if (ctx.measureText(candidate).width <= limitW) {
+      current = candidate;
+    } else {
+      lines.push(current);
+      current = '';
+      pushWord(word);
+    }
+  };
+
+  for (const word of words) {
+    pushWord(word);
+  }
+  if (current) lines.push(current);
+
+  if (lines.length <= maxLines) return lines;
+
+  const clamped = lines.slice(0, maxLines);
+  let last = clamped[maxLines - 1];
+  while (last.length > 1 && ctx.measureText(`${last}…`).width > limitW) {
+    last = last.slice(0, -1).trimEnd();
+  }
+  clamped[maxLines - 1] = `${last}…`;
+  return clamped;
+}
+
 function parseHexRgb(hex: string): [number, number, number] {
   const clean = hex.replace('#', '').trim();
   if (clean.length === 3) {
@@ -360,6 +509,7 @@ function resolveAnchoredThumbnails(
   camera: CameraState,
   viewport: ViewportSize,
   unitScale: number,
+  chrome: ChromeLayoutMetrics,
 ): PlacedThumb[] {
   const maxThumbEdge = Math.round(52 * unitScale);
   const placed: PlacedThumb[] = [];
@@ -395,8 +545,12 @@ function resolveAnchoredThumbnails(
     ];
 
     const marginX = 16 * unitScale;
-    const minTop = 52 * unitScale;
-    const maxBottom = viewport.height - 46 * unitScale;
+    const minTop = Math.max(52 * unitScale, chrome.safeContentTop);
+    const labelReserve = Math.round(24 * unitScale);
+    const maxBottom = Math.max(
+      minTop + boxH,
+      Math.min(viewport.height - 46 * unitScale, chrome.safeContentBottom - labelReserve),
+    );
 
     for (const [ox, oy] of offsets) {
       const cx = clamp(bx + ox, marginX, viewport.width - boxW - marginX);
@@ -438,6 +592,7 @@ function drawAnchoredThumbnails(
   groups: DestinationGroup[],
   mediaById: Record<string, MediaItem>,
   routeColor: string,
+  viewport: ViewportSize,
   unitScale: number,
 ): void {
   for (const item of placed) {
@@ -510,9 +665,9 @@ function drawAnchoredThumbnails(
 
     // Compact illustrated city/country label pill beneath thumbnail
     ctx.font = `700 ${Math.round(11 * unitScale)}px "Plus Jakarta Sans", system-ui, sans-serif`;
-    const lw = ctx.measureText(item.label).width + 12 * unitScale;
+    const lw = Math.min(viewport.width - 16, ctx.measureText(item.label).width + 12 * unitScale);
     const lh = 18 * unitScale;
-    const lx = clamp(thumbCenterX - lw / 2, 8, ctx.canvas.width);
+    const lx = clamp(thumbCenterX - lw / 2, 8, Math.max(8, viewport.width - lw - 8));
     const ly = item.boxY + item.boxH + 4 * unitScale;
 
     drawRoundedRect(ctx, lx, ly, lw, lh, 9 * unitScale);
@@ -525,7 +680,7 @@ function drawAnchoredThumbnails(
     ctx.fillStyle = '#2E2360';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText(item.label, lx + lw / 2, ly + lh / 2 + 0.5);
+    ctx.fillText(item.label, lx + lw / 2, ly + lh / 2 + 0.5, lw - 8);
     ctx.restore();
   }
 }
@@ -539,18 +694,175 @@ function drawEnlargedOrShrinkingMedia(
   shrinkProgress: number,
   pinScreenPos: [number, number],
   unitScale: number,
+  chrome: ChromeLayoutMetrics,
 ): void {
   const { source, width, height } = getDrawableMediaSource(item);
+  const trimmedNote = item.note?.trim() ?? '';
+  const isPortrait = chrome.isPortrait;
 
-  // Full reveal box preserving exact natural dimensions (landscape, portrait, or square)
-  const maxW = viewport.width * (viewport.height > viewport.width ? 0.82 : 0.66);
-  const maxH = viewport.height * (viewport.height > viewport.width ? 0.6 : 0.66);
-  const full = fitAspectDimensions(width, height, maxW, maxH);
-  const fullW = full.width;
-  const fullH = full.height;
+  const sidePad = Math.max(12, Math.round(20 * unitScale));
+  const framePadFull = Math.max(4, Math.round(6 * unitScale));
+  const availW = Math.max(100, viewport.width - sidePad * 2);
+  const availH = Math.max(80, chrome.safeContentBottom - chrome.safeContentTop);
 
-  const fullX = (viewport.width - fullW) / 2;
-  const fullY = (viewport.height - fullH) / 2 + 6 * unitScale;
+  // Measure city pill typography
+  const pillFontPx = Math.max(11, Math.round(13.5 * unitScale));
+  const pillFont = `700 ${pillFontPx}px "Plus Jakarta Sans", system-ui, sans-serif`;
+  const pillH = cityLabel ? Math.max(22, Math.round(pillFontPx + 11 * unitScale)) : 0;
+  const pillGap = cityLabel ? Math.max(7, Math.round(9 * unitScale)) : 0;
+
+  // Measure crisp, high-legibility note typography (Plus Jakarta Sans bold, multi-line wrapped)
+  const noteFontPx = Math.max(11, Math.round((isPortrait ? 13.5 : 13) * unitScale));
+  const noteFont = `700 ${noteFontPx}px "Plus Jakarta Sans", system-ui, sans-serif`;
+  const noteLineH = Math.round(noteFontPx * 1.38);
+  const notePadX = Math.max(11, Math.round(14 * unitScale));
+  const notePadY = Math.max(7, Math.round(9 * unitScale));
+
+  let fullW: number;
+  let fullH: number;
+  let fullX: number;
+  let fullY: number;
+
+  let pillX = 0;
+  let pillY = 0;
+  let pillW = 0;
+
+  let noteLines: string[] = [];
+  let noteX = 0;
+  let noteY = 0;
+  let noteCardW = 0;
+  let noteCardH = 0;
+
+  if (!isPortrait && trimmedNote) {
+    // LANDSCAPE (4:3) WITH NOTE:
+    // Place the photo + city pill on the left and a dedicated readable note card on the RIGHT SIDE
+    // so the note is never covered by the photo, city pill, or bottom watermark on mobile or desktop.
+    const cardGap = Math.max(10, Math.round(16 * unitScale));
+    const maxNoteW = Math.min(availW * 0.36, Math.max(116, Math.round(230 * unitScale)));
+    const minNoteW = Math.min(maxNoteW, Math.max(64, Math.round(76 * unitScale)));
+
+    ctx.save();
+    ctx.font = noteFont;
+    const innerNoteMaxW = Math.max(40, maxNoteW - notePadX * 2);
+    noteLines = wrapTextLines(ctx, trimmedNote, innerNoteMaxW, 4);
+    const widestLine = noteLines.reduce((acc, l) => Math.max(acc, ctx.measureText(l).width), 0);
+    ctx.restore();
+
+    noteCardW = clamp(widestLine + notePadX * 2, minNoteW, maxNoteW);
+    noteCardH = Math.min(availH, noteLines.length * noteLineH + notePadY * 2);
+
+    const photoMaxW = Math.max(60, availW - noteCardW - cardGap - framePadFull * 2);
+    const photoMaxH = Math.max(50, availH - pillH - pillGap - framePadFull * 2);
+    const full = fitAspectDimensions(width, height, photoMaxW, photoMaxH);
+    fullW = full.width;
+    fullH = full.height;
+
+    const frameOuterW = fullW + framePadFull * 2;
+    const frameOuterH = fullH + framePadFull * 2;
+    const pairW = frameOuterW + cardGap + noteCardW;
+    const pairLeft = (viewport.width - pairW) / 2;
+
+    const leftColH = frameOuterH + pillGap + pillH;
+    const leftColTop = chrome.safeContentTop + Math.max(0, (availH - leftColH) / 2);
+
+    fullX = pairLeft + framePadFull;
+    fullY = leftColTop + framePadFull;
+
+    // Right-side note card vertically centered alongside the photo frame and strictly within safe bounds
+    noteX = pairLeft + frameOuterW + cardGap;
+    noteY = clamp(
+      leftColTop + (frameOuterH - noteCardH) / 2,
+      chrome.safeContentTop,
+      chrome.safeContentBottom - noteCardH,
+    );
+
+    if (cityLabel) {
+      ctx.save();
+      ctx.font = pillFont;
+      const maxPillW = Math.max(60, noteX - sidePad - cardGap * 0.5);
+      pillW = Math.min(maxPillW, ctx.measureText(cityLabel).width + 22 * unitScale);
+      ctx.restore();
+      const photoCenterX = fullX + fullW / 2;
+      pillX = clamp(photoCenterX - pillW / 2, sidePad, noteX - cardGap * 0.5 - pillW);
+      pillY = fullY + fullH + framePadFull + pillGap;
+    }
+  } else if (!isPortrait) {
+    // LANDSCAPE (4:3) WITHOUT NOTE:
+    // Center photo and city pill cleanly inside safe bounds above the footer
+    const photoMaxW = Math.max(80, Math.min(viewport.width * 0.68, availW - framePadFull * 2));
+    const photoMaxH = Math.max(56, availH - pillH - pillGap - framePadFull * 2);
+    const full = fitAspectDimensions(width, height, photoMaxW, photoMaxH);
+    fullW = full.width;
+    fullH = full.height;
+
+    const totalH = fullH + framePadFull * 2 + pillGap + pillH;
+    const stackTop = chrome.safeContentTop + Math.max(0, (availH - totalH) / 2);
+
+    fullX = (viewport.width - fullW) / 2;
+    fullY = stackTop + framePadFull;
+
+    if (cityLabel) {
+      ctx.save();
+      ctx.font = pillFont;
+      pillW = Math.min(availW, ctx.measureText(cityLabel).width + 24 * unitScale);
+      ctx.restore();
+      pillX = (viewport.width - pillW) / 2;
+      pillY = fullY + fullH + framePadFull + pillGap;
+    }
+  } else {
+    // PORTRAIT / REEL (9:16):
+    // Measure city pill + wrapped multi-line note card FIRST, then fit photo in the remaining band
+    // so NOTHING overlaps top titles, photo frame, city pill, note text, or bottom watermark!
+    const noteGap = trimmedNote ? Math.max(6, Math.round(8 * unitScale)) : 0;
+
+    if (cityLabel) {
+      ctx.save();
+      ctx.font = pillFont;
+      pillW = Math.min(availW, ctx.measureText(cityLabel).width + 24 * unitScale);
+      ctx.restore();
+    }
+
+    if (trimmedNote) {
+      ctx.save();
+      ctx.font = noteFont;
+      const innerNoteMaxW = Math.max(60, availW - notePadX * 2);
+      noteLines = wrapTextLines(ctx, trimmedNote, innerNoteMaxW, 3);
+      const widestLine = noteLines.reduce((acc, l) => Math.max(acc, ctx.measureText(l).width), 0);
+      ctx.restore();
+
+      const minNoteW = Math.min(availW, Math.max(68, Math.round(84 * unitScale)));
+      noteCardW = clamp(widestLine + notePadX * 2, minNoteW, availW);
+      noteCardH = noteLines.length * noteLineH + notePadY * 2;
+    }
+
+    const captionBlockH = (cityLabel ? pillGap + pillH : 0) + (trimmedNote ? noteGap + noteCardH : 0);
+    const photoMaxW = Math.max(72, Math.min(viewport.width * 0.84, availW - framePadFull * 2));
+    const photoMaxH = Math.max(
+      56,
+      Math.min(viewport.height * 0.56, availH - captionBlockH - framePadFull * 2),
+    );
+    const full = fitAspectDimensions(width, height, photoMaxW, photoMaxH);
+    fullW = full.width;
+    fullH = full.height;
+
+    const totalStackH = fullH + framePadFull * 2 + captionBlockH;
+    const stackTop = chrome.safeContentTop + Math.max(0, (availH - totalStackH) / 2);
+
+    fullX = (viewport.width - fullW) / 2;
+    fullY = stackTop + framePadFull;
+
+    let nextY = fullY + fullH + framePadFull;
+    if (cityLabel) {
+      pillX = (viewport.width - pillW) / 2;
+      pillY = nextY + pillGap;
+      nextY = pillY + pillH;
+    }
+
+    if (trimmedNote) {
+      noteX = (viewport.width - noteCardW) / 2;
+      noteY = nextY + noteGap;
+    }
+  }
 
   // Target anchored pin thumbnail box ALSO matches exact image aspect ratio (zero crop during shrink!)
   const maxThumbEdge = Math.round(52 * unitScale);
@@ -565,15 +877,15 @@ function drawEnlargedOrShrinkingMedia(
   );
   const targetY = clamp(
     pinScreenPos[1] - targetH - 10 * unitScale,
-    52 * unitScale,
-    viewport.height - targetH - 46 * unitScale,
+    Math.max(52 * unitScale, chrome.safeContentTop),
+    Math.max(chrome.safeContentTop, chrome.safeContentBottom - targetH - 22 * unitScale),
   );
 
   const curX = lerp(fullX, targetX, shrinkProgress);
   const curY = lerp(fullY, targetY, shrinkProgress);
   const curW = lerp(fullW, targetW, shrinkProgress);
   const curH = lerp(fullH, targetH, shrinkProgress);
-  const framePad = lerp(6 * unitScale, 2.5 * unitScale, shrinkProgress);
+  const framePad = lerp(framePadFull, 2.5 * unitScale, shrinkProgress);
   const radius = lerp(12 * unitScale, 6 * unitScale, shrinkProgress);
 
   ctx.save();
@@ -594,56 +906,69 @@ function drawEnlargedOrShrinkingMedia(
   ctx.drawImage(source, curX, curY, curW, curH);
   ctx.restore();
 
-  // City/country pill + optional short travel/date note below enlarged reveal (fades out gently during shrink)
-  const trimmedNote = item.note?.trim() ?? '';
-  if (shrinkProgress < 0.7 && (cityLabel || trimmedNote)) {
-    ctx.globalAlpha = clamp(alpha * (1 - shrinkProgress / 0.7), 0, 1);
-
-    const pillH = 26 * unitScale;
-    const noteH = trimmedNote ? 24 * unitScale : 0;
-    const noteGap = trimmedNote && cityLabel ? 6 * unitScale : 0;
-    const totalCaptionH = (cityLabel ? pillH : 0) + noteGap + noteH;
-    const safeCaptionBottom = viewport.height - 32 * unitScale;
-    let nextY = Math.min(safeCaptionBottom - totalCaptionH, curY + curH + 12 * unitScale);
+  // City/country pill + optional short travel/date note (anchored in safe zones, fade out smoothly during shrink)
+  if (shrinkProgress < 0.6 && (cityLabel || noteLines.length > 0)) {
+    const captionAlpha = clamp(alpha * (1 - shrinkProgress / 0.6), 0, 1);
+    ctx.globalAlpha = captionAlpha;
 
     if (cityLabel) {
-      ctx.font = `700 ${Math.round(13.5 * unitScale)}px "Plus Jakarta Sans", system-ui, sans-serif`;
-      const pillW = Math.min(viewport.width - 36, ctx.measureText(cityLabel).width + 26 * unitScale);
-      const pillX = (viewport.width - pillW) / 2;
+      // Subtle offset paper shadow behind city pill
+      drawRoundedRect(ctx, pillX + 1.5 * unitScale, pillY + 2 * unitScale, pillW, pillH, pillH / 2);
+      ctx.fillStyle = 'rgba(74, 59, 143, 0.16)';
+      ctx.fill();
 
-      drawRoundedRect(ctx, pillX, nextY, pillW, pillH, 13 * unitScale);
-      ctx.fillStyle = 'rgba(252, 251, 247, 0.96)';
+      drawRoundedRect(ctx, pillX, pillY, pillW, pillH, pillH / 2);
+      ctx.fillStyle = 'rgba(252, 251, 247, 0.98)';
       ctx.fill();
       ctx.strokeStyle = '#4A3B8F';
-      ctx.lineWidth = 1.8;
+      ctx.lineWidth = Math.max(1.5, 1.8 * unitScale);
       ctx.stroke();
 
-      ctx.fillStyle = '#4A3B8F';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(cityLabel, pillX + pillW / 2, nextY + pillH / 2 + 0.5, pillW - 16);
-      nextY += pillH + noteGap;
-    }
-
-    if (trimmedNote) {
-      ctx.font = `700 ${Math.round(15 * unitScale)}px "Caveat", "Plus Jakarta Sans", cursive`;
-      const noteW = Math.min(
-        viewport.width - 32,
-        Math.max(110 * unitScale, ctx.measureText(trimmedNote).width + 26 * unitScale),
-      );
-      const noteX = (viewport.width - noteW) / 2;
-
-      drawRoundedRect(ctx, noteX, nextY, noteW, noteH, 8 * unitScale);
-      ctx.fillStyle = 'rgba(252, 230, 244, 0.96)';
-      ctx.fill();
-      ctx.strokeStyle = '#4A3B8F';
-      ctx.lineWidth = 1.4;
-      ctx.stroke();
-
+      ctx.font = pillFont;
       ctx.fillStyle = '#2E2360';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(trimmedNote, noteX + noteW / 2, nextY + noteH / 2 + 0.5, noteW - 16);
+      ctx.fillText(cityLabel, pillX + pillW / 2, pillY + pillH / 2 + 0.5, pillW - 14);
+    }
+
+    if (noteLines.length > 0) {
+      const cardR = Math.min(noteCardH / 2, Math.max(8, Math.round(11 * unitScale)));
+      const shadowOff = Math.max(2, Math.round(2.5 * unitScale));
+
+      // Signature rose-pink offset zine shadow
+      drawRoundedRect(
+        ctx,
+        noteX + shadowOff,
+        noteY + shadowOff,
+        noteCardW,
+        noteCardH,
+        cardR,
+      );
+      ctx.fillStyle = '#F2A2D4';
+      ctx.fill();
+
+      // Clean, symmetric high-contrast paper note card with crisp indigo border
+      drawRoundedRect(ctx, noteX, noteY, noteCardW, noteCardH, cardR);
+      ctx.fillStyle = '#FFF9FC';
+      ctx.fill();
+      ctx.strokeStyle = '#4A3B8F';
+      ctx.lineWidth = Math.max(1.5, 1.8 * unitScale);
+      ctx.stroke();
+
+      // Crisp, centered wrapped note text with equal horizontal & vertical padding
+      ctx.font = noteFont;
+      ctx.fillStyle = '#2E2360';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+
+      const textAreaW = Math.max(24, noteCardW - notePadX * 2);
+      const textCenterX = noteX + noteCardW / 2;
+      const blockH = noteLines.length * noteLineH;
+      const firstLineCenterY = noteY + (noteCardH - blockH) / 2 + noteLineH / 2 + 0.5;
+
+      for (let i = 0; i < noteLines.length; i += 1) {
+        ctx.fillText(noteLines[i], textCenterX, firstLineCenterY + i * noteLineH, textAreaW);
+      }
     }
   }
 
@@ -658,10 +983,12 @@ function drawOpeningPhotoScene(
   shrinkProgress: number,
   targetTravellerPos: [number, number],
   unitScale: number,
+  chrome: ChromeLayoutMetrics,
 ): void {
   const aspect = openingPhoto.width / Math.max(1, openingPhoto.height);
+  const availH = Math.max(80, chrome.safeContentBottom - chrome.safeContentTop - 16 * unitScale);
   const maxW = viewport.width * (viewport.height > viewport.width ? 0.84 : 0.72);
-  const maxH = viewport.height * (viewport.height > viewport.width ? 0.58 : 0.68);
+  const maxH = Math.min(viewport.height * (viewport.height > viewport.width ? 0.58 : 0.68), availH);
   let fullW = maxW;
   let fullH = fullW / aspect;
   if (fullH > maxH) {
@@ -670,7 +997,7 @@ function drawOpeningPhotoScene(
   }
 
   const fullX = (viewport.width - fullW) / 2;
-  const fullY = (viewport.height - fullH) / 2;
+  const fullY = chrome.safeContentTop + Math.max(0, (chrome.safeContentBottom - chrome.safeContentTop - fullH) / 2);
 
   const endSize = 36 * unitScale;
   const curW = lerp(fullW, endSize, shrinkProgress);
@@ -749,6 +1076,7 @@ function drawOutroCollageFinale(
   phaseProgress: number,
   reducedMotion: boolean,
   unitScale: number,
+  chrome: ChromeLayoutMetrics,
 ): number {
   const gatherStart = 0.22;
   if (phaseProgress < gatherStart) return 0;
@@ -799,7 +1127,10 @@ function drawOutroCollageFinale(
 
   const sideMargin = viewport.width * (isPortrait ? 0.08 : 0.075);
   const topReserve = viewport.height * (isPortrait ? 0.16 : 0.18);
-  const bottomReserve = viewport.height * (isPortrait ? 0.11 : 0.1);
+  const bottomReserve = Math.max(
+    viewport.height * (isPortrait ? 0.11 : 0.1),
+    viewport.height - chrome.safeContentBottom,
+  );
   const gap = Math.round((n > 12 ? 8 : 11) * unitScale);
 
   const availW = Math.max(120, viewport.width - sideMargin * 2);
@@ -898,7 +1229,7 @@ function drawOutroCollageFinale(
     ctx.restore();
 
     if (showPolaroidNote) {
-      ctx.font = `700 ${Math.max(9, Math.round(11 * unitScale))}px "Caveat", "Plus Jakarta Sans", cursive`;
+      ctx.font = `700 ${Math.max(8, Math.round(9.5 * unitScale))}px "Plus Jakarta Sans", system-ui, sans-serif`;
       ctx.fillStyle = '#4A3B8F';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
@@ -995,23 +1326,18 @@ function drawOutroCollageFinale(
 function drawTitlesAndWatermark(
   ctx: CanvasRenderingContext2D,
   viewport: ViewportSize,
-  mapModel: MalaysiaMapModel,
   settings: JourneySettings,
   unitScale: number,
+  chrome: ChromeLayoutMetrics,
   titleAlpha = 1,
 ): void {
-  const isPortrait = viewport.height > viewport.width;
-  const safeTop = Math.round((isPortrait ? 42 : 24) * unitScale);
-  const safeSide = Math.round(28 * unitScale);
-  const fontSize = Math.round((isPortrait ? 24 : 22) * unitScale);
-
   const left = settings.leftTitle.trim();
   const right = settings.rightTitle.trim();
 
   if ((left || right) && titleAlpha > 0.01) {
     ctx.save();
     ctx.globalAlpha = clamp(titleAlpha, 0, 1);
-    ctx.font = `800 ${fontSize}px "Plus Jakarta Sans", system-ui, sans-serif`;
+    ctx.font = `800 ${chrome.titleFontSize}px "Plus Jakarta Sans", system-ui, sans-serif`;
     ctx.textBaseline = 'top';
 
     ctx.lineWidth = 4 * unitScale;
@@ -1022,64 +1348,46 @@ function drawTitlesAndWatermark(
     const maxHalf = viewport.width * 0.46;
     if (left) {
       ctx.textAlign = 'left';
-      ctx.strokeText(left, safeSide, safeTop, maxHalf);
-      ctx.fillText(left, safeSide, safeTop, maxHalf);
+      ctx.strokeText(left, chrome.safeTitleSide, chrome.safeTitleTop, maxHalf);
+      ctx.fillText(left, chrome.safeTitleSide, chrome.safeTitleTop, maxHalf);
     }
     if (right) {
       ctx.textAlign = 'right';
-      ctx.strokeText(right, viewport.width - safeSide, safeTop, maxHalf);
-      ctx.fillText(right, viewport.width - safeSide, safeTop, maxHalf);
+      ctx.strokeText(right, viewport.width - chrome.safeTitleSide, chrome.safeTitleTop, maxHalf);
+      ctx.fillText(right, viewport.width - chrome.safeTitleSide, chrome.safeTitleTop, maxHalf);
     }
     ctx.restore();
   }
 
   // Permanent discreet watermark ('made by @arienaworks') matching geoBoundaries font, size & muted tone
   // Automatically stacks into two separated lines when narrow so they NEVER overlap!
-  const footerSide = Math.max(10, Math.round(22 * unitScale));
-  const safeBottom = Math.max(8, Math.round((isPortrait ? 18 : 12) * unitScale));
-  const bottomY = viewport.height - safeBottom;
-  const usableW = Math.max(80, viewport.width - footerSide * 2);
-
-  const watermarkText = 'made by @arienaworks';
-  const attributionText = mapModel.scope === 'world' ? WORLD_MAP_ATTRIBUTION : MAP_ATTRIBUTION;
-  const footerFontPx = Math.max(8, Math.round(8.8 * unitScale));
-  const footerFont = `500 ${footerFontPx}px "Plus Jakarta Sans", system-ui, sans-serif`;
   const footerColor = 'rgba(74, 59, 143, 0.62)';
   const footerHalo = 'rgba(252, 251, 247, 0.8)';
 
   ctx.save();
-  ctx.font = footerFont;
-  const wmW = ctx.measureText(watermarkText).width;
-  const attrW = ctx.measureText(attributionText).width;
-
-  const minGap = Math.max(12, Math.round(16 * unitScale));
-  const fitsSingleRow = !isPortrait && wmW + attrW + minGap <= usableW;
-
+  ctx.font = chrome.footerFont;
   ctx.textBaseline = 'bottom';
   ctx.lineJoin = 'round';
   ctx.lineWidth = Math.max(1.2, 1.8 * unitScale);
   ctx.strokeStyle = footerHalo;
   ctx.fillStyle = footerColor;
 
-  if (fitsSingleRow) {
+  if (chrome.fitsSingleRow) {
     ctx.textAlign = 'left';
-    ctx.strokeText(watermarkText, footerSide, bottomY);
-    ctx.fillText(watermarkText, footerSide, bottomY);
+    ctx.strokeText(chrome.watermarkText, chrome.footerSide, chrome.bottomY);
+    ctx.fillText(chrome.watermarkText, chrome.footerSide, chrome.bottomY);
 
     ctx.textAlign = 'right';
-    const attrMaxW = Math.max(60, usableW - wmW - minGap);
-    ctx.strokeText(attributionText, viewport.width - footerSide, bottomY, attrMaxW);
-    ctx.fillText(attributionText, viewport.width - footerSide, bottomY, attrMaxW);
+    const attrMaxW = Math.max(60, chrome.usableW - chrome.wmW - chrome.minGap);
+    ctx.strokeText(chrome.attributionText, viewport.width - chrome.footerSide, chrome.bottomY, attrMaxW);
+    ctx.fillText(chrome.attributionText, viewport.width - chrome.footerSide, chrome.bottomY, attrMaxW);
   } else {
-    const rowGap = Math.max(11, Math.round(footerFontPx + 4 * unitScale));
-    const watermarkY = bottomY - rowGap;
-
     ctx.textAlign = 'center';
-    ctx.strokeText(watermarkText, viewport.width / 2, watermarkY, usableW);
-    ctx.fillText(watermarkText, viewport.width / 2, watermarkY, usableW);
+    ctx.strokeText(chrome.watermarkText, viewport.width / 2, chrome.watermarkY, chrome.usableW);
+    ctx.fillText(chrome.watermarkText, viewport.width / 2, chrome.watermarkY, chrome.usableW);
 
-    ctx.strokeText(attributionText, viewport.width / 2, bottomY, usableW);
-    ctx.fillText(attributionText, viewport.width / 2, bottomY, usableW);
+    ctx.strokeText(chrome.attributionText, viewport.width / 2, chrome.bottomY, chrome.usableW);
+    ctx.fillText(chrome.attributionText, viewport.width / 2, chrome.bottomY, chrome.usableW);
   }
 
   ctx.restore();
@@ -1105,6 +1413,7 @@ export function renderFrame(params: RenderFrameParams): CameraState {
   // Scale strokes, labels, pins proportionally between preview (~640px) and 1440/1080 export!
   const minDim = Math.min(viewport.width, viewport.height);
   const unitScale = clamp(minDim / 540, 0.58, 2.3);
+  const chrome = computeChromeLayout(ctx, viewport, mapModel, settings, unitScale);
 
   const isStaticPreview = timelineSample === null;
   const camera: CameraState = isStaticPreview
@@ -1175,8 +1484,17 @@ export function renderFrame(params: RenderFrameParams): CameraState {
       camera,
       viewport,
       unitScale,
+      chrome,
     );
-    drawAnchoredThumbnails(ctx, placed, groups, mediaById, settings.routeColor, unitScale);
+    drawAnchoredThumbnails(
+      ctx,
+      placed,
+      groups,
+      mediaById,
+      settings.routeColor,
+      viewport,
+      unitScale,
+    );
   }
 
   // 4. Traveller Marker during first arrival, flight, or idle without opening photo
@@ -1237,6 +1555,7 @@ export function renderFrame(params: RenderFrameParams): CameraState {
         timelineSample.mediaShrinkProgress,
         pinScreen,
         unitScale,
+        chrome,
       );
     }
   }
@@ -1259,6 +1578,7 @@ export function renderFrame(params: RenderFrameParams): CameraState {
       timelineSample.openingShrinkProgress,
       targetPt,
       unitScale,
+      chrome,
     );
   }
 
@@ -1276,12 +1596,13 @@ export function renderFrame(params: RenderFrameParams): CameraState {
       timelineSample.phaseProgress,
       reducedMotion,
       unitScale,
+      chrome,
     );
     titleAlpha = 1 - finaleCoverage;
   }
 
   // 8. Left & Right Titles (fade cleanly during finale collage), Permanent Watermark, and Attribution
-  drawTitlesAndWatermark(ctx, viewport, mapModel, settings, unitScale, titleAlpha);
+  drawTitlesAndWatermark(ctx, viewport, settings, unitScale, chrome, titleAlpha);
 
   return camera;
 }
