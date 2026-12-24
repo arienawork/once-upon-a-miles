@@ -1,4 +1,5 @@
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, Globe, MapPin } from 'lucide-react';
+import type { MapScope } from '../types/trip';
 import {
   SketchCompass,
   SketchKinabalu,
@@ -12,17 +13,18 @@ import {
 
 interface HomePageProps {
   hasExistingSession: boolean;
-  onStartEditor: () => void;
+  activeScope: MapScope;
+  onStartEditor: (scope: MapScope) => void;
 }
 
-export function HomePage({ hasExistingSession, onStartEditor }: HomePageProps) {
+export function HomePage({ hasExistingSession, activeScope, onStartEditor }: HomePageProps) {
   return (
     <main
       aria-label="Once Upon a Miles illustrated map homepage"
-      className="flex flex-1 flex-col bg-[#F1EFEA] p-2.5 text-[#2E2360] sm:p-5 lg:h-full lg:overflow-hidden"
+      className="flex flex-1 flex-col overflow-y-auto bg-[#F1EFEA] p-2 text-[#2E2360] sm:p-5 lg:h-full lg:overflow-hidden"
     >
       {/* Unfolded Tourist-Map Paper Sheet filling the entire homepage on BOTH mobile & desktop */}
-      <div className="map-folded-paper relative mx-auto flex w-full max-w-[1360px] flex-1 flex-col items-center justify-between overflow-hidden rounded-2xl border-2 border-[#4A3B8F] px-3.5 py-4 shadow-[6px_6px_0_rgba(74,59,143,0.14)] sm:px-8 sm:py-6 xl:justify-center">
+      <div className="map-folded-paper relative mx-auto flex w-full max-w-[1360px] flex-1 flex-col items-center justify-between overflow-hidden rounded-2xl border-2 border-[#4A3B8F] px-3 py-3 shadow-[6px_6px_0_rgba(74,59,143,0.14)] sm:px-8 sm:py-6 xl:justify-center">
         {/* Background Illustrated Map Geometry & Animated Marching Dashed Trail */}
         <svg
           viewBox="0 0 1200 640"
@@ -195,7 +197,7 @@ export function HomePage({ hasExistingSession, onStartEditor }: HomePageProps) {
 
             <div className="inline-flex items-center gap-1.5 rounded-full border border-[#4A3B8F]/30 bg-[#E6F5FC] px-3 py-0.5 text-[10px] font-bold text-[#4A3B8F] transition-colors hover:bg-gradient-to-r hover:from-[#FFF0F9] hover:to-[#F2A2D4] sm:text-[11px]">
               <span className="h-2 w-2 rounded-full bg-[#6AB87A]" aria-hidden="true" />
-              <span>ALL 13 STATES · PHOTOS &amp; VIDEOS · 100% LOCAL</span>
+              <span>MALAYSIA &amp; WORLDWIDE · PHOTOS &amp; VIDEOS · 100% LOCAL</span>
             </div>
 
             <h1 className="mt-2.5 text-2xl font-extrabold tracking-tight text-[#4A3B8F] sm:mt-3 sm:text-4xl">
@@ -207,42 +209,75 @@ export function HomePage({ hasExistingSession, onStartEditor }: HomePageProps) {
             </p>
 
             <p className="mx-auto mt-2 max-w-md text-xs leading-relaxed text-[#574E7D] sm:mt-2.5 sm:text-[13px]">
-              Drop your own photos and video clips across Peninsular Malaysia, Sabah, and Sarawak,
-              connect all your district stops, and export a ready-to-share MP4 right in your browser.
+              Drop your own photos and video clips in any size, connect your destinations, and
+              export an animated MP4 right in your browser. Choose your map below:
             </p>
 
-            <div className="mt-4 flex flex-wrap items-center justify-center gap-3 sm:mt-5">
+            {/* Two Map Mode Options: 1. Malaysia (all states & districts) | 2. Worldwide (countries) */}
+            <div className="mt-4 grid grid-cols-2 gap-2 sm:mt-5 sm:gap-2.5">
               <button
                 type="button"
-                onClick={onStartEditor}
-                className="map-btn-primary group inline-flex min-h-[42px] items-center gap-2 px-6 py-2 text-sm font-bold tracking-wide sm:min-h-[44px] sm:px-7 sm:text-base"
+                onClick={() => onStartEditor('malaysia')}
+                className="map-legend-pill group relative flex min-h-[104px] flex-col items-start rounded-xl border-2 border-[#4A3B8F] bg-white p-2.5 text-left shadow-[3px_3px_0_#F2A2D4] sm:p-3.5"
               >
-                <span>{hasExistingSession ? 'Resume Your Map' : 'Start Your Map'}</span>
-                <ArrowRight
-                  className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1"
-                  aria-hidden="true"
-                />
+                <div className="flex w-full items-center justify-between gap-1.5">
+                  <span className="inline-flex h-7 w-7 items-center justify-center rounded-full border-2 border-[#4A3B8F] bg-[#FCE6F4] text-[#4A3B8F] sm:h-8 sm:w-8">
+                    <MapPin className="h-3.5 w-3.5 sm:h-4 sm:w-4" aria-hidden="true" />
+                  </span>
+                  <span className="inline-flex items-center gap-0.5 rounded-full bg-[#4A3B8F] px-2 py-0.5 text-[9.5px] font-extrabold text-white transition-transform group-hover:translate-x-0.5 sm:px-2.5 sm:text-[10px]">
+                    {hasExistingSession && activeScope === 'malaysia' ? 'Resume' : 'Start'}
+                    <ArrowRight className="h-2.5 w-2.5 sm:h-3 sm:w-3" aria-hidden="true" />
+                  </span>
+                </div>
+                <span className="mt-2 text-sm font-extrabold text-[#4A3B8F] sm:text-base">
+                  Malaysia
+                </span>
+                <span className="mt-0.5 text-[10px] leading-snug font-medium text-[#574E7D] sm:text-[11px]">
+                  All 13 states &amp; 160+ districts
+                </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => onStartEditor('world')}
+                className="map-legend-pill group relative flex min-h-[104px] flex-col items-start rounded-xl border-2 border-[#4A3B8F] bg-white p-2.5 text-left shadow-[3px_3px_0_#6EC3E8] sm:p-3.5"
+              >
+                <div className="flex w-full items-center justify-between gap-1.5">
+                  <span className="inline-flex h-7 w-7 items-center justify-center rounded-full border-2 border-[#4A3B8F] bg-[#E6F5FC] text-[#4A3B8F] sm:h-8 sm:w-8">
+                    <Globe className="h-3.5 w-3.5 sm:h-4 sm:w-4" aria-hidden="true" />
+                  </span>
+                  <span className="inline-flex items-center gap-0.5 rounded-full bg-[#4A3B8F] px-2 py-0.5 text-[9.5px] font-extrabold text-white transition-transform group-hover:translate-x-0.5 sm:px-2.5 sm:text-[10px]">
+                    {hasExistingSession && activeScope === 'world' ? 'Resume' : 'Start'}
+                    <ArrowRight className="h-2.5 w-2.5 sm:h-3 sm:w-3" aria-hidden="true" />
+                  </span>
+                </div>
+                <span className="mt-2 text-sm font-extrabold text-[#4A3B8F] sm:text-base">
+                  Worldwide
+                </span>
+                <span className="mt-0.5 text-[10px] leading-snug font-medium text-[#574E7D] sm:text-[11px]">
+                  200+ countries by name
+                </span>
               </button>
             </div>
 
             {/* 3 Illustrated Map Legend Badges with pink gradient hover */}
             <div className="mt-4 grid grid-cols-3 gap-1.5 border-t border-dashed border-[#4A3B8F]/25 pt-3.5 text-center sm:mt-5 sm:gap-2 sm:pt-4">
               <div className="map-legend-pill cursor-default rounded-lg border border-[#6EC3E8] bg-[#E6F5FC]/60 px-1.5 py-1.5 sm:px-2">
-                <p className="text-xs font-extrabold text-[#4A3B8F] sm:text-sm">13 States</p>
+                <p className="text-xs font-extrabold text-[#4A3B8F] sm:text-sm">Malaysia</p>
                 <p className="text-[9.5px] font-medium text-[#574E7D] sm:text-[10px]">
-                  + 3 Fed. Territories
+                  13 states · all districts
                 </p>
               </div>
               <div className="map-legend-pill cursor-default rounded-lg border border-[#F2A2D4] bg-[#FCE6F4]/60 px-1.5 py-1.5 sm:px-2">
-                <p className="text-xs font-extrabold text-[#4A3B8F] sm:text-sm">All Districts</p>
+                <p className="text-xs font-extrabold text-[#4A3B8F] sm:text-sm">Worldwide</p>
                 <p className="text-[9.5px] font-medium text-[#574E7D] sm:text-[10px]">
-                  160+ MY places
+                  200+ countries
                 </p>
               </div>
               <div className="map-legend-pill cursor-default rounded-lg border border-[#6AB87A] bg-[#E7F6EA]/70 px-1.5 py-1.5 sm:px-2">
-                <p className="text-xs font-extrabold text-[#4A3B8F] sm:text-sm">Your Media</p>
+                <p className="text-xs font-extrabold text-[#4A3B8F] sm:text-sm">Any Photo</p>
                 <p className="text-[9.5px] font-medium text-[#574E7D] sm:text-[10px]">
-                  100% local MP4
+                  Landscape · Portrait · 1:1
                 </p>
               </div>
             </div>

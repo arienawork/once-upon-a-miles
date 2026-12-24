@@ -4,6 +4,7 @@ import { MAX_PHOTOS } from '../lib/resolveLocation';
 import type {
   CatalogDestination,
   Location,
+  MapScope,
   MediaAssignment,
   MediaItem,
 } from '../types/trip';
@@ -13,10 +14,12 @@ interface PhotoGridProps {
   items: MediaItem[];
   assignmentsByMediaId: Record<string, MediaAssignment>;
   catalog: CatalogDestination[];
+  mapScope: MapScope;
   isUploading: boolean;
   onAddFiles: (files: FileList | File[]) => void;
   onCommitLocationText: (mediaId: string, rawText: string) => void;
   onSelectLocation: (mediaId: string, location: Location, inputText: string) => void;
+  onUpdateNote: (mediaId: string, note: string) => void;
   onReplaceMedia: (mediaId: string, file: File) => void;
   onDeleteMedia: (mediaId: string) => void;
   onReorderMedia: (fromIndex: number, toIndex: number) => void;
@@ -26,10 +29,12 @@ export function PhotoGrid({
   items,
   assignmentsByMediaId,
   catalog,
+  mapScope,
   isUploading,
   onAddFiles,
   onCommitLocationText,
   onSelectLocation,
+  onUpdateNote,
   onReplaceMedia,
   onDeleteMedia,
   onReorderMedia,
@@ -103,9 +108,10 @@ export function PhotoGrid({
       </div>
 
       <p className="map-subpanel px-3 py-2 text-[11px] leading-relaxed text-[#574E7D]">
-        <strong className="text-[#4A3B8F]">Tip:</strong> Type any Malaysian district or state name
-        to browse all districts. GPS-tagged photos auto-fill locations locally. Leave blank beneath
-        follow-up items to inherit the stop.
+        <strong className="text-[#4A3B8F]">Tip:</strong>{' '}
+        {mapScope === 'world'
+          ? 'Type any country name (e.g. Japan, France, South Korea). GPS-tagged photos auto-fill countries locally. Leave blank beneath follow-up items to stay in the same country.'
+          : 'Type any Malaysian district or state name to browse all districts. GPS-tagged photos auto-fill locations locally. Leave blank beneath follow-up items to inherit the stop.'}
       </p>
 
       {/* Empty-state prompt when user hasn't added any media yet */}
@@ -130,12 +136,14 @@ export function PhotoGrid({
             click or drag &amp; drop onto your map sheet
           </span>
           <span className="max-w-sm text-[11px] text-[#574E7D]">
-            JPG, PNG, WebP, MP4, or WebM · Connect 2+ Malaysian district stops
+            {mapScope === 'world'
+              ? `JPG, PNG, WebP, MP4, or WebM · Add any number of items (max ${MAX_PHOTOS})`
+              : `JPG, PNG, WebP, MP4, or WebM · Add any number of items (max ${MAX_PHOTOS})`}
           </span>
         </button>
       ) : (
-        /* Responsive 2-3 column media grid */
-        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+        /* Responsive 1-column (small phone) -> 2-column -> 3-column media grid */
+        <div className="grid grid-cols-1 gap-3 min-[480px]:grid-cols-2 sm:grid-cols-3 sm:gap-2.5">
           {items.map((item, idx) => (
             <PhotoCard
               key={item.id}
@@ -144,9 +152,11 @@ export function PhotoGrid({
               total={items.length}
               assignment={assignmentsByMediaId[item.id]}
               catalog={catalog}
+              mapScope={mapScope}
               isDragTarget={dragOverIdx === idx && draggedIdx !== null && draggedIdx !== idx}
               onCommitLocationText={onCommitLocationText}
               onSelectLocation={onSelectLocation}
+              onUpdateNote={onUpdateNote}
               onReplaceMedia={onReplaceMedia}
               onDeleteMedia={onDeleteMedia}
               onMovePrev={() => onReorderMedia(idx, idx - 1)}

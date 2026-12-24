@@ -14,7 +14,7 @@ import {
   type ViewportSize,
 } from './camera';
 import type { MalaysiaMapModel } from './mapProjection';
-import { MAP_ATTRIBUTION } from './resolveLocation';
+import { MAP_ATTRIBUTION, WORLD_MAP_ATTRIBUTION } from './resolveLocation';
 import { sampleLegAtProgress, type RouteLeg } from './routeGeometry';
 import type { TimelineSample } from './timeline';
 
@@ -38,6 +38,23 @@ function clamp(v: number, min: number, max: number): number {
 
 function lerp(a: number, b: number, t: number): number {
   return a + (b - a) * clamp(t, 0, 1);
+}
+
+/** Preserves an image's exact natural aspect ratio (landscape, portrait, or square) inside a bounding box */
+function fitAspectDimensions(
+  srcW: number,
+  srcH: number,
+  maxW: number,
+  maxH: number,
+): { width: number; height: number } {
+  const aspect = Math.max(0.2, Math.min(5, srcW / Math.max(1, srcH)));
+  let w = maxW;
+  let h = w / aspect;
+  if (h > maxH) {
+    h = maxH;
+    w = h * aspect;
+  }
+  return { width: Math.max(6, w), height: Math.max(6, h) };
 }
 
 function parseHexRgb(hex: string): [number, number, number] {
@@ -330,19 +347,21 @@ interface PlacedThumb {
   pinY: number;
   boxX: number;
   boxY: number;
-  size: number;
+  boxW: number;
+  boxH: number;
   label: string;
 }
 
 function resolveAnchoredThumbnails(
   groups: DestinationGroup[],
   groupPoints: Array<[number, number]>,
+  mediaById: Record<string, MediaItem>,
   anchoredCount: number,
   camera: CameraState,
   viewport: ViewportSize,
   unitScale: number,
 ): PlacedThumb[] {
-  const thumbSize = Math.round(44 * unitScale);
+  const maxThumbEdge = Math.round(52 * unitScale);
   const placed: PlacedThumb[] = [];
 
   for (let i = 0; i < Math.min(groups.length, anchoredCount); i += 1) {
@@ -351,18 +370,28 @@ function resolveAnchoredThumbnails(
     const [pinX, pinY] = worldToScreen(pt[0], pt[1], camera, viewport);
     const shortLabel = groups[i].label.split(',')[0].trim();
 
+    const leadId =
+      groups[i].orderedMediaIds[groups[i].orderedMediaIds.length - 1] ??
+      groups[i].orderedMediaIds[0];
+    const media = leadId ? mediaById[leadId] : undefined;
+    const fitted = media
+      ? fitAspectDimensions(media.width, media.height, maxThumbEdge, maxThumbEdge)
+      : { width: Math.round(44 * unitScale), height: Math.round(44 * unitScale) };
+    const boxW = Math.round(fitted.width);
+    const boxH = Math.round(fitted.height);
+
     // Base placement centered slightly above the geographic pin
-    let bx = pinX - thumbSize / 2;
-    let by = pinY - thumbSize - 10 * unitScale;
+    let bx = pinX - boxW / 2;
+    let by = pinY - boxH - 10 * unitScale;
 
     // Resolve overlaps gently without moving the geographic pin coordinate
     const offsets: Array<[number, number]> = [
       [0, 0],
-      [thumbSize * 0.85, -thumbSize * 0.2],
-      [-thumbSize * 0.85, -thumbSize * 0.2],
-      [0, thumbSize + 22 * unitScale],
-      [thumbSize * 0.9, thumbSize * 0.85],
-      [-thumbSize * 0.9, thumbSize * 0.85],
+      [boxW * 0.85, -boxH * 0.2],
+      [-boxW * 0.85, -boxH * 0.2],
+      [0, boxH + 22 * unitScale],
+      [boxW * 0.9, boxH * 0.85],
+      [-boxW * 0.9, boxH * 0.85],
     ];
 
     const marginX = 16 * unitScale;
@@ -370,15 +399,15 @@ function resolveAnchoredThumbnails(
     const maxBottom = viewport.height - 46 * unitScale;
 
     for (const [ox, oy] of offsets) {
-      const cx = clamp(bx + ox, marginX, viewport.width - thumbSize - marginX);
-      const cy = clamp(by + oy, minTop, maxBottom - thumbSize);
+      const cx = clamp(bx + ox, marginX, viewport.width - boxW - marginX);
+      const cy = clamp(by + oy, minTop, maxBottom - boxH);
       const collides = placed.some(
         (p) =>
           !(
-            cx + thumbSize + 6 < p.boxX ||
-            cx - 6 > p.boxX + p.size ||
-            cy + thumbSize + 18 < p.boxY ||
-            cy - 18 > p.boxY + p.size
+            cx + boxW + 6 < p.boxX ||
+            cx - 6 > p.boxX + p.boxW ||
+            cy + boxH + 18 < p.boxY ||
+            cy - 18 > p.boxY + p.boxH
           ),
       );
       if (!collides) {
@@ -394,7 +423,8 @@ function resolveAnchoredThumbnails(
       pinY,
       boxX: bx,
       boxY: by,
-      size: thumbSize,
+      boxW,
+      boxH,
       label: shortLabel,
     });
   }
@@ -416,8 +446,8 @@ function drawAnchoredThumbnails(
     const media = leadId ? mediaById[leadId] : undefined;
 
     // Tiny leader line connecting exact geographic coordinate to shifted thumbnail
-    const thumbCenterX = item.boxX + item.size / 2;
-    const thumbBottomY = item.boxY + item.size;
+    const thumbCenterX = item.boxX + item.boxW / 2;
+    const thumbBottomY = item.boxY + item.boxH;
     ctx.save();
     ctx.strokeStyle = 'rgba(32, 33, 36, 0.35)';
     ctx.lineWidth = Math.max(1, 1.4 * unitScale);
@@ -435,38 +465,31 @@ function drawAnchoredThumbnails(
     ctx.fill();
     ctx.stroke();
 
-    // White framed square thumbnail
+    // Aspect-preserving white sticker thumbnail (follows landscape, portrait, or square exactly)
     ctx.shadowColor = 'rgba(0, 0, 0, 0.18)';
     ctx.shadowBlur = 8 * unitScale;
     ctx.shadowOffsetY = 2 * unitScale;
     const r = 6 * unitScale;
     const pad = 2.5 * unitScale;
-    drawRoundedRect(ctx, item.boxX, item.boxY, item.size, item.size, r);
+    drawRoundedRect(ctx, item.boxX, item.boxY, item.boxW, item.boxH, r);
     ctx.fillStyle = '#FFFFFF';
     ctx.fill();
     ctx.shadowColor = 'transparent';
 
     if (media) {
       ctx.save();
+      const innerW = Math.max(4, item.boxW - pad * 2);
+      const innerH = Math.max(4, item.boxH - pad * 2);
       drawRoundedRect(
         ctx,
         item.boxX + pad,
         item.boxY + pad,
-        item.size - pad * 2,
-        item.size - pad * 2,
+        innerW,
+        innerH,
         Math.max(2, r - 2),
       );
       ctx.clip();
-      drawCoverSource(
-        ctx,
-        media.image,
-        media.width,
-        media.height,
-        item.boxX + pad,
-        item.boxY + pad,
-        item.size - pad * 2,
-        item.size - pad * 2,
-      );
+      ctx.drawImage(media.image, item.boxX + pad, item.boxY + pad, innerW, innerH);
       ctx.restore();
     }
 
@@ -485,12 +508,12 @@ function drawAnchoredThumbnails(
     ctx.textBaseline = 'middle';
     ctx.fillText(String(item.groupIndex + 1), item.boxX + 2, item.boxY + 2.5);
 
-    // Compact illustrated city label pill beneath thumbnail
+    // Compact illustrated city/country label pill beneath thumbnail
     ctx.font = `700 ${Math.round(11 * unitScale)}px "Plus Jakarta Sans", system-ui, sans-serif`;
     const lw = ctx.measureText(item.label).width + 12 * unitScale;
     const lh = 18 * unitScale;
     const lx = clamp(thumbCenterX - lw / 2, 8, ctx.canvas.width);
-    const ly = item.boxY + item.size + 4 * unitScale;
+    const ly = item.boxY + item.boxH + 4 * unitScale;
 
     drawRoundedRect(ctx, lx, ly, lw, lh, 9 * unitScale);
     ctx.fillStyle = 'rgba(252, 251, 247, 0.96)';
@@ -518,38 +541,38 @@ function drawEnlargedOrShrinkingMedia(
   unitScale: number,
 ): void {
   const { source, width, height } = getDrawableMediaSource(item);
-  const aspect = width / Math.max(1, height);
 
-  // Full reveal box inside safe margins (works cleanly in 4:3 AND 9:16!)
-  const maxW = viewport.width * (viewport.height > viewport.width ? 0.82 : 0.62);
-  const maxH = viewport.height * (viewport.height > viewport.width ? 0.56 : 0.64);
-  let fullW = maxW;
-  let fullH = fullW / aspect;
-  if (fullH > maxH) {
-    fullH = maxH;
-    fullW = fullH * aspect;
-  }
+  // Full reveal box preserving exact natural dimensions (landscape, portrait, or square)
+  const maxW = viewport.width * (viewport.height > viewport.width ? 0.82 : 0.66);
+  const maxH = viewport.height * (viewport.height > viewport.width ? 0.6 : 0.66);
+  const full = fitAspectDimensions(width, height, maxW, maxH);
+  const fullW = full.width;
+  const fullH = full.height;
 
   const fullX = (viewport.width - fullW) / 2;
   const fullY = (viewport.height - fullH) / 2 + 6 * unitScale;
 
-  // Target anchored pin thumbnail box
-  const thumbSize = 44 * unitScale;
+  // Target anchored pin thumbnail box ALSO matches exact image aspect ratio (zero crop during shrink!)
+  const maxThumbEdge = Math.round(52 * unitScale);
+  const targetDims = fitAspectDimensions(width, height, maxThumbEdge, maxThumbEdge);
+  const targetW = targetDims.width;
+  const targetH = targetDims.height;
+
   const targetX = clamp(
-    pinScreenPos[0] - thumbSize / 2,
+    pinScreenPos[0] - targetW / 2,
     16 * unitScale,
-    viewport.width - thumbSize - 16 * unitScale,
+    viewport.width - targetW - 16 * unitScale,
   );
   const targetY = clamp(
-    pinScreenPos[1] - thumbSize - 10 * unitScale,
+    pinScreenPos[1] - targetH - 10 * unitScale,
     52 * unitScale,
-    viewport.height - thumbSize - 46 * unitScale,
+    viewport.height - targetH - 46 * unitScale,
   );
 
   const curX = lerp(fullX, targetX, shrinkProgress);
   const curY = lerp(fullY, targetY, shrinkProgress);
-  const curW = lerp(fullW, thumbSize, shrinkProgress);
-  const curH = lerp(fullH, thumbSize, shrinkProgress);
+  const curW = lerp(fullW, targetW, shrinkProgress);
+  const curH = lerp(fullH, targetH, shrinkProgress);
   const framePad = lerp(6 * unitScale, 2.5 * unitScale, shrinkProgress);
   const radius = lerp(12 * unitScale, 6 * unitScale, shrinkProgress);
 
@@ -568,29 +591,60 @@ function drawEnlargedOrShrinkingMedia(
   ctx.save();
   drawRoundedRect(ctx, curX, curY, curW, curH, Math.max(2, radius - 3));
   ctx.clip();
-  drawCoverSource(ctx, source, width, height, curX, curY, curW, curH);
+  ctx.drawImage(source, curX, curY, curW, curH);
   ctx.restore();
 
-  // City label tag below enlarged reveal (fades out gently during shrink)
-  if (shrinkProgress < 0.7 && cityLabel) {
+  // City/country pill + optional short travel/date note below enlarged reveal (fades out gently during shrink)
+  const trimmedNote = item.note?.trim() ?? '';
+  if (shrinkProgress < 0.7 && (cityLabel || trimmedNote)) {
     ctx.globalAlpha = clamp(alpha * (1 - shrinkProgress / 0.7), 0, 1);
-    ctx.font = `700 ${Math.round(14 * unitScale)}px "Plus Jakarta Sans", system-ui, sans-serif`;
-    const pillW = Math.min(viewport.width - 36, ctx.measureText(cityLabel).width + 26 * unitScale);
-    const pillH = 28 * unitScale;
-    const pillX = (viewport.width - pillW) / 2;
-    const pillY = Math.min(viewport.height - pillH - 28 * unitScale, curY + curH + 14 * unitScale);
 
-    drawRoundedRect(ctx, pillX, pillY, pillW, pillH, 14 * unitScale);
-    ctx.fillStyle = 'rgba(252, 251, 247, 0.96)';
-    ctx.fill();
-    ctx.strokeStyle = '#4A3B8F';
-    ctx.lineWidth = 1.8;
-    ctx.stroke();
+    const pillH = 26 * unitScale;
+    const noteH = trimmedNote ? 24 * unitScale : 0;
+    const noteGap = trimmedNote && cityLabel ? 6 * unitScale : 0;
+    const totalCaptionH = (cityLabel ? pillH : 0) + noteGap + noteH;
+    const safeCaptionBottom = viewport.height - 32 * unitScale;
+    let nextY = Math.min(safeCaptionBottom - totalCaptionH, curY + curH + 12 * unitScale);
 
-    ctx.fillStyle = '#4A3B8F';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(cityLabel, pillX + pillW / 2, pillY + pillH / 2 + 0.5, pillW - 16);
+    if (cityLabel) {
+      ctx.font = `700 ${Math.round(13.5 * unitScale)}px "Plus Jakarta Sans", system-ui, sans-serif`;
+      const pillW = Math.min(viewport.width - 36, ctx.measureText(cityLabel).width + 26 * unitScale);
+      const pillX = (viewport.width - pillW) / 2;
+
+      drawRoundedRect(ctx, pillX, nextY, pillW, pillH, 13 * unitScale);
+      ctx.fillStyle = 'rgba(252, 251, 247, 0.96)';
+      ctx.fill();
+      ctx.strokeStyle = '#4A3B8F';
+      ctx.lineWidth = 1.8;
+      ctx.stroke();
+
+      ctx.fillStyle = '#4A3B8F';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(cityLabel, pillX + pillW / 2, nextY + pillH / 2 + 0.5, pillW - 16);
+      nextY += pillH + noteGap;
+    }
+
+    if (trimmedNote) {
+      ctx.font = `700 ${Math.round(15 * unitScale)}px "Caveat", "Plus Jakarta Sans", cursive`;
+      const noteW = Math.min(
+        viewport.width - 32,
+        Math.max(110 * unitScale, ctx.measureText(trimmedNote).width + 26 * unitScale),
+      );
+      const noteX = (viewport.width - noteW) / 2;
+
+      drawRoundedRect(ctx, noteX, nextY, noteW, noteH, 8 * unitScale);
+      ctx.fillStyle = 'rgba(252, 230, 244, 0.96)';
+      ctx.fill();
+      ctx.strokeStyle = '#4A3B8F';
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+
+      ctx.fillStyle = '#2E2360';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(trimmedNote, noteX + noteW / 2, nextY + noteH / 2 + 0.5, noteW - 16);
+    }
   }
 
   ctx.restore();
@@ -687,6 +741,7 @@ function easeOutCubic(t: number): number {
 function drawOutroCollageFinale(
   ctx: CanvasRenderingContext2D,
   viewport: ViewportSize,
+  mapModel: MalaysiaMapModel,
   groups: DestinationGroup[],
   groupPoints: Array<[number, number]>,
   mediaById: Record<string, MediaItem>,
@@ -750,36 +805,35 @@ function drawOutroCollageFinale(
   const availW = Math.max(120, viewport.width - sideMargin * 2);
   const availH = Math.max(120, viewport.height - topReserve - bottomReserve);
 
-  const cellWMax = (availW - gap * (cols - 1)) / cols;
-  const cellHMax = (availH - gap * (rows - 1)) / rows;
-  // Clean 4:3 card aspect ratio (or slightly taller on portrait when few images)
-  const targetRatio = isPortrait && n <= 2 ? 1.15 : 4 / 3;
-  let tileW = cellWMax;
-  let tileH = tileW / targetRatio;
-  if (tileH > cellHMax) {
-    tileH = cellHMax;
-    tileW = tileH * targetRatio;
-  }
-  tileW = Math.max(36 * unitScale, tileW);
-  tileH = Math.max(28 * unitScale, tileH);
+  const cellWMax = Math.max(36 * unitScale, (availW - gap * (cols - 1)) / cols);
+  const cellHMax = Math.max(36 * unitScale, (availH - gap * (rows - 1)) / rows);
 
-  const gridH = rows * tileH + (rows - 1) * gap;
+  const gridH = rows * cellHMax + (rows - 1) * gap;
   const startY = topReserve + Math.max(0, (availH - gridH) / 2);
 
-  // Draw each image gliding smoothly from its map pin into its gathered collage tile
+  // Draw each image gliding smoothly from its map pin into its gathered collage cell,
+  // preserving EACH photo's exact natural aspect ratio (landscape, portrait, or square)!
   const gatherSpan = 0.36;
   const maxStagger = Math.min(0.14, n * 0.014);
 
   for (let i = 0; i < n; i += 1) {
     const { item, groupIndex } = allEntries[i];
+    const { source, width, height } = getDrawableMediaSource(item);
     const row = Math.floor(i / cols);
     const itemsInRow = row === rows - 1 ? n - row * cols : cols;
-    const rowW = itemsInRow * tileW + (itemsInRow - 1) * gap;
+    const rowW = itemsInRow * cellWMax + (itemsInRow - 1) * gap;
     const rowStartX = (viewport.width - rowW) / 2;
     const colInRow = i - row * cols;
 
-    const targetX = rowStartX + colInRow * (tileW + gap);
-    const targetY = startY + row * (tileH + gap);
+    // Fit this individual photo's exact aspect ratio inside its grid cell (uncropped!)
+    const fitted = fitAspectDimensions(width, height, cellWMax, cellHMax);
+    const tileW = fitted.width;
+    const tileH = fitted.height;
+
+    const cellX = rowStartX + colInRow * (cellWMax + gap);
+    const cellY = startY + row * (cellHMax + gap);
+    const targetX = cellX + (cellWMax - tileW) / 2;
+    const targetY = cellY + (cellHMax - tileH) / 2;
 
     const staggerOffset = n > 1 ? (i / (n - 1)) * maxStagger : 0;
     const localRaw = (phaseProgress - (gatherStart + staggerOffset)) / Math.max(0.16, gatherSpan - maxStagger);
@@ -787,23 +841,22 @@ function drawOutroCollageFinale(
 
     if (t <= 0.005) continue;
 
-    // Starting position: geographic stop pin on the Malaysia overview map
+    // Starting position: geographic stop pin on the overview map
     const worldPt = groupPoints[groupIndex] ?? [camera.centerX, camera.centerY];
     const [pinX, pinY] = worldToScreen(worldPt[0], worldPt[1], camera, viewport);
-    const startSize = 36 * unitScale;
+    const startDims = fitAspectDimensions(width, height, 40 * unitScale, 40 * unitScale);
 
-    const curW = reducedMotion ? tileW : lerp(startSize, tileW, t);
-    const curH = reducedMotion ? tileH : lerp(startSize, tileH, t);
-    const curX = reducedMotion ? targetX : lerp(pinX - startSize / 2, targetX, t);
-    const curY = reducedMotion ? targetY : lerp(pinY - startSize / 2, targetY, t);
+    const curW = reducedMotion ? tileW : lerp(startDims.width, tileW, t);
+    const curH = reducedMotion ? tileH : lerp(startDims.height, tileH, t);
+    const curX = reducedMotion ? targetX : lerp(pinX - startDims.width / 2, targetX, t);
+    const curY = reducedMotion ? targetY : lerp(pinY - startDims.height / 2, targetY, t);
 
     // Gentle deterministic scrapbook tilt per photo
     const tiltPattern = [-0.032, 0.024, -0.018, 0.03, -0.025, 0.016];
     const angle = reducedMotion ? 0 : tiltPattern[i % tiltPattern.length] * t;
 
-    const framePad = Math.max(2, Math.min(5 * unitScale, curW * 0.045));
-    const radius = Math.max(4, Math.min(9 * unitScale, curW * 0.08));
-    const { source, width, height } = getDrawableMediaSource(item);
+    const framePad = Math.max(2, Math.min(5 * unitScale, Math.min(curW, curH) * 0.05));
+    const radius = Math.max(4, Math.min(9 * unitScale, Math.min(curW, curH) * 0.09));
 
     ctx.save();
     ctx.globalAlpha = clamp(t * 1.35, 0, 1);
@@ -824,37 +877,50 @@ function drawOutroCollageFinale(
     ctx.lineWidth = Math.max(1.5, 2.2 * unitScale);
     ctx.stroke();
 
-    // Clipped photo/video poster inside frame
+    // Uncropped photo/video poster inside frame preserving exact natural aspect ratio
+    const cardNote = item.note?.trim() ?? '';
+    const showPolaroidNote = Boolean(cardNote) && curH >= 68 * unitScale && curW >= 68 * unitScale;
+    const noteStripH = showPolaroidNote ? Math.max(14 * unitScale, Math.min(20 * unitScale, curH * 0.16)) : 0;
+
+    const innerW = Math.max(4, curW - framePad * 2);
+    const innerH = Math.max(4, curH - framePad * 2 - noteStripH);
     ctx.save();
     drawRoundedRect(
       ctx,
       -curW / 2 + framePad,
       -curH / 2 + framePad,
-      Math.max(4, curW - framePad * 2),
-      Math.max(4, curH - framePad * 2),
+      innerW,
+      innerH,
       Math.max(2, radius - 2),
     );
     ctx.clip();
-    drawCoverSource(
-      ctx,
-      source,
-      width,
-      height,
-      -curW / 2 + framePad,
-      -curH / 2 + framePad,
-      Math.max(4, curW - framePad * 2),
-      Math.max(4, curH - framePad * 2),
-    );
+    ctx.drawImage(source, -curW / 2 + framePad, -curH / 2 + framePad, innerW, innerH);
     ctx.restore();
+
+    if (showPolaroidNote) {
+      ctx.font = `700 ${Math.max(9, Math.round(11 * unitScale))}px "Caveat", "Plus Jakarta Sans", cursive`;
+      ctx.fillStyle = '#4A3B8F';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(
+        cardNote,
+        0,
+        curH / 2 - framePad - noteStripH / 2 + 1,
+        Math.max(20, curW - framePad * 2 - 4),
+      );
+    }
 
     ctx.restore();
   }
 
-  // Stage 3: Reveal the summary headline banner: "Sum up of my 2026 in Malaysia"
+  // Stage 3: Reveal the summary headline banner
   const textStart = 0.52;
   if (phaseProgress >= textStart) {
     const textT = easeOutCubic((phaseProgress - textStart) / 0.16);
-    const summaryText = 'Sum up of my 2026 in Malaysia';
+    const summaryText =
+      mapModel.scope === 'world'
+        ? 'Sum up of my 2026 Around the World'
+        : 'Sum up of my 2026 in Malaysia';
     const subText = `${groups.length} ${groups.length === 1 ? 'stop' : 'stops'} · ${n} ${n === 1 ? 'memory' : 'memories'}`;
 
     ctx.save();
@@ -929,6 +995,7 @@ function drawOutroCollageFinale(
 function drawTitlesAndWatermark(
   ctx: CanvasRenderingContext2D,
   viewport: ViewportSize,
+  mapModel: MalaysiaMapModel,
   settings: JourneySettings,
   unitScale: number,
   titleAlpha = 1,
@@ -974,6 +1041,7 @@ function drawTitlesAndWatermark(
   const usableW = Math.max(80, viewport.width - footerSide * 2);
 
   const watermarkText = 'made by @arienaworks';
+  const attributionText = mapModel.scope === 'world' ? WORLD_MAP_ATTRIBUTION : MAP_ATTRIBUTION;
   const footerFontPx = Math.max(8, Math.round(8.8 * unitScale));
   const footerFont = `500 ${footerFontPx}px "Plus Jakarta Sans", system-ui, sans-serif`;
   const footerColor = 'rgba(74, 59, 143, 0.62)';
@@ -982,7 +1050,7 @@ function drawTitlesAndWatermark(
   ctx.save();
   ctx.font = footerFont;
   const wmW = ctx.measureText(watermarkText).width;
-  const attrW = ctx.measureText(MAP_ATTRIBUTION).width;
+  const attrW = ctx.measureText(attributionText).width;
 
   const minGap = Math.max(12, Math.round(16 * unitScale));
   const fitsSingleRow = !isPortrait && wmW + attrW + minGap <= usableW;
@@ -1000,8 +1068,8 @@ function drawTitlesAndWatermark(
 
     ctx.textAlign = 'right';
     const attrMaxW = Math.max(60, usableW - wmW - minGap);
-    ctx.strokeText(MAP_ATTRIBUTION, viewport.width - footerSide, bottomY, attrMaxW);
-    ctx.fillText(MAP_ATTRIBUTION, viewport.width - footerSide, bottomY, attrMaxW);
+    ctx.strokeText(attributionText, viewport.width - footerSide, bottomY, attrMaxW);
+    ctx.fillText(attributionText, viewport.width - footerSide, bottomY, attrMaxW);
   } else {
     const rowGap = Math.max(11, Math.round(footerFontPx + 4 * unitScale));
     const watermarkY = bottomY - rowGap;
@@ -1010,8 +1078,8 @@ function drawTitlesAndWatermark(
     ctx.strokeText(watermarkText, viewport.width / 2, watermarkY, usableW);
     ctx.fillText(watermarkText, viewport.width / 2, watermarkY, usableW);
 
-    ctx.strokeText(MAP_ATTRIBUTION, viewport.width / 2, bottomY, usableW);
-    ctx.fillText(MAP_ATTRIBUTION, viewport.width / 2, bottomY, usableW);
+    ctx.strokeText(attributionText, viewport.width / 2, bottomY, usableW);
+    ctx.fillText(attributionText, viewport.width / 2, bottomY, usableW);
   }
 
   ctx.restore();
@@ -1102,6 +1170,7 @@ export function renderFrame(params: RenderFrameParams): CameraState {
     const placed = resolveAnchoredThumbnails(
       groups,
       groupPoints,
+      mediaById,
       anchoredCount,
       camera,
       viewport,
@@ -1193,12 +1262,13 @@ export function renderFrame(params: RenderFrameParams): CameraState {
     );
   }
 
-  // 7. Outro Finale: gather all uploaded images & show "Sum up of my 2026 in Malaysia"
+  // 7. Outro Finale: gather all uploaded images & show summary banner
   let titleAlpha = 1;
   if (!isStaticPreview && timelineSample.phase === 'outro') {
     const finaleCoverage = drawOutroCollageFinale(
       ctx,
       viewport,
+      mapModel,
       groups,
       groupPoints,
       mediaById,
@@ -1210,8 +1280,8 @@ export function renderFrame(params: RenderFrameParams): CameraState {
     titleAlpha = 1 - finaleCoverage;
   }
 
-  // 8. Left & Right Titles (fade cleanly during finale collage), Optional Watermark, and Attribution
-  drawTitlesAndWatermark(ctx, viewport, settings, unitScale, titleAlpha);
+  // 8. Left & Right Titles (fade cleanly during finale collage), Permanent Watermark, and Attribution
+  drawTitlesAndWatermark(ctx, viewport, mapModel, settings, unitScale, titleAlpha);
 
   return camera;
 }

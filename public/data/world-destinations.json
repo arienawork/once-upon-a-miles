@@ -1,0 +1,1783 @@
+[
+  {
+    "id": "country-afghanistan",
+    "name": "Afghanistan",
+    "region": "Afghanistan",
+    "longitude": 66.0038,
+    "latitude": 33.8403,
+    "aliases": []
+  },
+  {
+    "id": "country-albania",
+    "name": "Albania",
+    "region": "Albania",
+    "longitude": 20.0338,
+    "latitude": 41.1344,
+    "aliases": []
+  },
+  {
+    "id": "country-algeria",
+    "name": "Algeria",
+    "region": "Algeria",
+    "longitude": 2.612,
+    "latitude": 28.0855,
+    "aliases": []
+  },
+  {
+    "id": "country-andorra",
+    "name": "Andorra",
+    "region": "Andorra",
+    "longitude": 1.5218,
+    "latitude": 42.5063,
+    "aliases": []
+  },
+  {
+    "id": "country-angola",
+    "name": "Angola",
+    "region": "Angola",
+    "longitude": 17.4987,
+    "latitude": -12.2719,
+    "aliases": []
+  },
+  {
+    "id": "country-antigua-and-barbuda",
+    "name": "Antigua and Barbuda",
+    "region": "Antigua and Barbuda",
+    "longitude": -61.7964,
+    "latitude": 17.0608,
+    "aliases": []
+  },
+  {
+    "id": "country-argentina",
+    "name": "Argentina",
+    "region": "Argentina",
+    "longitude": -64.7384,
+    "latitude": -34.5696,
+    "aliases": [
+      "AR"
+    ]
+  },
+  {
+    "id": "country-armenia",
+    "name": "Armenia",
+    "region": "Armenia",
+    "longitude": 45.0096,
+    "latitude": 40.2144,
+    "aliases": []
+  },
+  {
+    "id": "country-australia",
+    "name": "Australia",
+    "region": "Australia",
+    "longitude": 134.2254,
+    "latitude": -25.6183,
+    "aliases": [
+      "AU",
+      "Aussie",
+      "Sydney",
+      "Melbourne"
+    ]
+  },
+  {
+    "id": "country-austria",
+    "name": "Austria",
+    "region": "Austria",
+    "longitude": 14.0602,
+    "latitude": 47.621,
+    "aliases": []
+  },
+  {
+    "id": "country-azerbaijan",
+    "name": "Azerbaijan",
+    "region": "Azerbaijan",
+    "longitude": 47.6858,
+    "latitude": 40.279,
+    "aliases": []
+  },
+  {
+    "id": "country-bahamas",
+    "name": "Bahamas",
+    "region": "Bahamas",
+    "longitude": -77.9144,
+    "latitude": 24.5061,
+    "aliases": []
+  },
+  {
+    "id": "country-bahrain",
+    "name": "Bahrain",
+    "region": "Bahrain",
+    "longitude": 50.5577,
+    "latitude": 26.0667,
+    "aliases": []
+  },
+  {
+    "id": "country-bangladesh",
+    "name": "Bangladesh",
+    "region": "Bangladesh",
+    "longitude": 90.2763,
+    "latitude": 23.8339,
+    "aliases": []
+  },
+  {
+    "id": "country-barbados",
+    "name": "Barbados",
+    "region": "Barbados",
+    "longitude": -59.5432,
+    "latitude": 13.1939,
+    "aliases": []
+  },
+  {
+    "id": "country-belarus",
+    "name": "Belarus",
+    "region": "Belarus",
+    "longitude": 27.9649,
+    "latitude": 53.4952,
+    "aliases": []
+  },
+  {
+    "id": "country-belgium",
+    "name": "Belgium",
+    "region": "Belgium",
+    "longitude": 4.5877,
+    "latitude": 50.6526,
+    "aliases": []
+  },
+  {
+    "id": "country-belize",
+    "name": "Belize",
+    "region": "Belize",
+    "longitude": -88.7038,
+    "latitude": 17.1947,
+    "aliases": []
+  },
+  {
+    "id": "country-benin",
+    "name": "Benin",
+    "region": "Benin",
+    "longitude": 2.3364,
+    "latitude": 9.6423,
+    "aliases": []
+  },
+  {
+    "id": "country-bhutan",
+    "name": "Bhutan",
+    "region": "Bhutan",
+    "longitude": 90.4733,
+    "latitude": 27.4296,
+    "aliases": []
+  },
+  {
+    "id": "country-bolivia",
+    "name": "Bolivia",
+    "region": "Bolivia",
+    "longitude": -64.6547,
+    "latitude": -16.7039,
+    "aliases": []
+  },
+  {
+    "id": "country-bosnia-and-herzegovina",
+    "name": "Bosnia and Herzegovina",
+    "region": "Bosnia and Herzegovina",
+    "longitude": 17.8229,
+    "latitude": 44.1788,
+    "aliases": [
+      "Bosnia"
+    ]
+  },
+  {
+    "id": "country-botswana",
+    "name": "Botswana",
+    "region": "Botswana",
+    "longitude": 23.783,
+    "latitude": -22.0823,
+    "aliases": []
+  },
+  {
+    "id": "country-brazil",
+    "name": "Brazil",
+    "region": "Brazil",
+    "longitude": -53.1725,
+    "latitude": -10.6555,
+    "aliases": [
+      "BR"
+    ]
+  },
+  {
+    "id": "country-brunei",
+    "name": "Brunei",
+    "region": "Brunei",
+    "longitude": 114.9151,
+    "latitude": 4.6901,
+    "aliases": [
+      "Brunei Darussalam"
+    ]
+  },
+  {
+    "id": "country-bulgaria",
+    "name": "Bulgaria",
+    "region": "Bulgaria",
+    "longitude": 25.1875,
+    "latitude": 42.7559,
+    "aliases": []
+  },
+  {
+    "id": "country-burkina-faso",
+    "name": "Burkina Faso",
+    "region": "Burkina Faso",
+    "longitude": -1.7828,
+    "latitude": 12.313,
+    "aliases": []
+  },
+  {
+    "id": "country-burundi",
+    "name": "Burundi",
+    "region": "Burundi",
+    "longitude": 29.914,
+    "latitude": -3.3777,
+    "aliases": []
+  },
+  {
+    "id": "country-cambodia",
+    "name": "Cambodia",
+    "region": "Cambodia",
+    "longitude": 104.8741,
+    "latitude": 12.6849,
+    "aliases": []
+  },
+  {
+    "id": "country-cameroon",
+    "name": "Cameroon",
+    "region": "Cameroon",
+    "longitude": 12.606,
+    "latitude": 5.6543,
+    "aliases": []
+  },
+  {
+    "id": "country-canada",
+    "name": "Canada",
+    "region": "Canada",
+    "longitude": -106.3468,
+    "latitude": 56.1304,
+    "aliases": [
+      "CA"
+    ]
+  },
+  {
+    "id": "country-cape-verde",
+    "name": "Cape Verde",
+    "region": "Cape Verde",
+    "longitude": -23.6052,
+    "latitude": 15.1201,
+    "aliases": [
+      "Cabo Verde"
+    ]
+  },
+  {
+    "id": "country-central-african-republic",
+    "name": "Central African Republic",
+    "region": "Central African Republic",
+    "longitude": 20.3677,
+    "latitude": 6.5468,
+    "aliases": [
+      "CAR"
+    ]
+  },
+  {
+    "id": "country-chad",
+    "name": "Chad",
+    "region": "Chad",
+    "longitude": 18.5738,
+    "latitude": 15.2761,
+    "aliases": []
+  },
+  {
+    "id": "country-chile",
+    "name": "Chile",
+    "region": "Chile",
+    "longitude": -71.543,
+    "latitude": -35.6751,
+    "aliases": []
+  },
+  {
+    "id": "country-china",
+    "name": "China",
+    "region": "China",
+    "longitude": 103.4245,
+    "latitude": 36.7483,
+    "aliases": [
+      "CN",
+      "PRC"
+    ]
+  },
+  {
+    "id": "country-colombia",
+    "name": "Colombia",
+    "region": "Colombia",
+    "longitude": -73.0735,
+    "latitude": 3.9163,
+    "aliases": []
+  },
+  {
+    "id": "country-comoros",
+    "name": "Comoros",
+    "region": "Comoros",
+    "longitude": 43.3333,
+    "latitude": -11.6455,
+    "aliases": []
+  },
+  {
+    "id": "country-costa-rica",
+    "name": "Costa Rica",
+    "region": "Costa Rica",
+    "longitude": -84.1735,
+    "latitude": 9.9658,
+    "aliases": []
+  },
+  {
+    "id": "country-croatia",
+    "name": "Croatia",
+    "region": "Croatia",
+    "longitude": 15.9819,
+    "latitude": 45.1,
+    "aliases": []
+  },
+  {
+    "id": "country-cuba",
+    "name": "Cuba",
+    "region": "Cuba",
+    "longitude": -78.9318,
+    "latitude": 21.6473,
+    "aliases": []
+  },
+  {
+    "id": "country-cyprus",
+    "name": "Cyprus",
+    "region": "Cyprus",
+    "longitude": 33.0391,
+    "latitude": 34.9075,
+    "aliases": []
+  },
+  {
+    "id": "country-czech-republic",
+    "name": "Czech Republic",
+    "region": "Czech Republic",
+    "longitude": 15.3429,
+    "latitude": 49.7798,
+    "aliases": [
+      "Czechia",
+      "Prague"
+    ]
+  },
+  {
+    "id": "country-denmark",
+    "name": "Denmark",
+    "region": "Denmark",
+    "longitude": 9.5018,
+    "latitude": 56.2639,
+    "aliases": []
+  },
+  {
+    "id": "country-djibouti",
+    "name": "Djibouti",
+    "region": "Djibouti",
+    "longitude": 42.4972,
+    "latitude": 11.7728,
+    "aliases": []
+  },
+  {
+    "id": "country-dominica",
+    "name": "Dominica",
+    "region": "Dominica",
+    "longitude": -61.371,
+    "latitude": 15.415,
+    "aliases": []
+  },
+  {
+    "id": "country-dominican-republic",
+    "name": "Dominican Republic",
+    "region": "Dominican Republic",
+    "longitude": -70.4619,
+    "latitude": 18.8854,
+    "aliases": []
+  },
+  {
+    "id": "country-dr-congo",
+    "name": "DR Congo",
+    "region": "DR Congo",
+    "longitude": 23.5768,
+    "latitude": -2.8387,
+    "aliases": [
+      "Democratic Republic of the Congo",
+      "Congo-Kinshasa"
+    ]
+  },
+  {
+    "id": "country-ecuador",
+    "name": "Ecuador",
+    "region": "Ecuador",
+    "longitude": -78.3837,
+    "latitude": -1.4544,
+    "aliases": []
+  },
+  {
+    "id": "country-egypt",
+    "name": "Egypt",
+    "region": "Egypt",
+    "longitude": 29.861,
+    "latitude": 26.4749,
+    "aliases": [
+      "EG",
+      "Cairo"
+    ]
+  },
+  {
+    "id": "country-el-salvador",
+    "name": "El Salvador",
+    "region": "El Salvador",
+    "longitude": -88.8719,
+    "latitude": 13.7262,
+    "aliases": []
+  },
+  {
+    "id": "country-equatorial-guinea",
+    "name": "Equatorial Guinea",
+    "region": "Equatorial Guinea",
+    "longitude": 10.3657,
+    "latitude": 1.6464,
+    "aliases": []
+  },
+  {
+    "id": "country-eritrea",
+    "name": "Eritrea",
+    "region": "Eritrea",
+    "longitude": 38.6885,
+    "latitude": 15.4273,
+    "aliases": []
+  },
+  {
+    "id": "country-estonia",
+    "name": "Estonia",
+    "region": "Estonia",
+    "longitude": 25.8306,
+    "latitude": 58.6414,
+    "aliases": []
+  },
+  {
+    "id": "country-eswatini",
+    "name": "Eswatini",
+    "region": "Eswatini",
+    "longitude": 31.3951,
+    "latitude": -26.4896,
+    "aliases": [
+      "Swaziland"
+    ]
+  },
+  {
+    "id": "country-ethiopia",
+    "name": "Ethiopia",
+    "region": "Ethiopia",
+    "longitude": 39.5598,
+    "latitude": 8.6459,
+    "aliases": []
+  },
+  {
+    "id": "country-falkland-islands",
+    "name": "Falkland Islands",
+    "region": "Falkland Islands",
+    "longitude": -59.4159,
+    "latitude": -51.7163,
+    "aliases": []
+  },
+  {
+    "id": "country-fiji",
+    "name": "Fiji",
+    "region": "Fiji",
+    "longitude": 177.9975,
+    "latitude": -17.8308,
+    "aliases": []
+  },
+  {
+    "id": "country-finland",
+    "name": "Finland",
+    "region": "Finland",
+    "longitude": 26.1416,
+    "latitude": 64.261,
+    "aliases": []
+  },
+  {
+    "id": "country-france",
+    "name": "France",
+    "region": "France",
+    "longitude": 2.2137,
+    "latitude": 46.2276,
+    "aliases": [
+      "FR",
+      "Paris"
+    ]
+  },
+  {
+    "id": "country-gabon",
+    "name": "Gabon",
+    "region": "Gabon",
+    "longitude": 11.6874,
+    "latitude": -0.6469,
+    "aliases": []
+  },
+  {
+    "id": "country-gambia",
+    "name": "Gambia",
+    "region": "Gambia",
+    "longitude": -15.4327,
+    "latitude": 13.4767,
+    "aliases": []
+  },
+  {
+    "id": "country-georgia",
+    "name": "Georgia",
+    "region": "Georgia",
+    "longitude": 43.4991,
+    "latitude": 42.1679,
+    "aliases": []
+  },
+  {
+    "id": "country-germany",
+    "name": "Germany",
+    "region": "Germany",
+    "longitude": 10.2704,
+    "latitude": 51.0774,
+    "aliases": [
+      "DE"
+    ]
+  },
+  {
+    "id": "country-ghana",
+    "name": "Ghana",
+    "region": "Ghana",
+    "longitude": -1.2371,
+    "latitude": 7.9235,
+    "aliases": []
+  },
+  {
+    "id": "country-greece",
+    "name": "Greece",
+    "region": "Greece",
+    "longitude": 21.8243,
+    "latitude": 39.0742,
+    "aliases": []
+  },
+  {
+    "id": "country-greenland",
+    "name": "Greenland",
+    "region": "Greenland",
+    "longitude": -41.9649,
+    "latitude": 73.1507,
+    "aliases": []
+  },
+  {
+    "id": "country-grenada",
+    "name": "Grenada",
+    "region": "Grenada",
+    "longitude": -61.679,
+    "latitude": 12.1165,
+    "aliases": []
+  },
+  {
+    "id": "country-guatemala",
+    "name": "Guatemala",
+    "region": "Guatemala",
+    "longitude": -90.3717,
+    "latitude": 15.6961,
+    "aliases": []
+  },
+  {
+    "id": "country-guinea",
+    "name": "Guinea",
+    "region": "Guinea",
+    "longitude": -11.0552,
+    "latitude": 10.45,
+    "aliases": []
+  },
+  {
+    "id": "country-guinea-bissau",
+    "name": "Guinea-Bissau",
+    "region": "Guinea-Bissau",
+    "longitude": -15.1104,
+    "latitude": 12.024,
+    "aliases": []
+  },
+  {
+    "id": "country-guyana",
+    "name": "Guyana",
+    "region": "Guyana",
+    "longitude": -58.9694,
+    "latitude": 4.7861,
+    "aliases": []
+  },
+  {
+    "id": "country-haiti",
+    "name": "Haiti",
+    "region": "Haiti",
+    "longitude": -72.6591,
+    "latitude": 18.9003,
+    "aliases": []
+  },
+  {
+    "id": "country-honduras",
+    "name": "Honduras",
+    "region": "Honduras",
+    "longitude": -86.5928,
+    "latitude": 14.8251,
+    "aliases": []
+  },
+  {
+    "id": "country-hong-kong",
+    "name": "Hong Kong",
+    "region": "Hong Kong",
+    "longitude": 114.1694,
+    "latitude": 22.3193,
+    "aliases": [
+      "HK"
+    ]
+  },
+  {
+    "id": "country-hungary",
+    "name": "Hungary",
+    "region": "Hungary",
+    "longitude": 19.343,
+    "latitude": 47.2035,
+    "aliases": []
+  },
+  {
+    "id": "country-iceland",
+    "name": "Iceland",
+    "region": "Iceland",
+    "longitude": -18.7651,
+    "latitude": 65.0798,
+    "aliases": []
+  },
+  {
+    "id": "country-india",
+    "name": "India",
+    "region": "India",
+    "longitude": 79.5399,
+    "latitude": 22.8192,
+    "aliases": [
+      "IN"
+    ]
+  },
+  {
+    "id": "country-indonesia",
+    "name": "Indonesia",
+    "region": "Indonesia",
+    "longitude": 113.9213,
+    "latitude": -0.7893,
+    "aliases": [
+      "ID",
+      "Bali",
+      "Jakarta"
+    ]
+  },
+  {
+    "id": "country-iran",
+    "name": "Iran",
+    "region": "Iran",
+    "longitude": 54.453,
+    "latitude": 32.4741,
+    "aliases": []
+  },
+  {
+    "id": "country-iraq",
+    "name": "Iraq",
+    "region": "Iraq",
+    "longitude": 43.7869,
+    "latitude": 33.0097,
+    "aliases": []
+  },
+  {
+    "id": "country-ireland",
+    "name": "Ireland",
+    "region": "Ireland",
+    "longitude": -8.017,
+    "latitude": 53.1718,
+    "aliases": []
+  },
+  {
+    "id": "country-israel",
+    "name": "Israel",
+    "region": "Israel",
+    "longitude": 35.001,
+    "latitude": 31.4791,
+    "aliases": []
+  },
+  {
+    "id": "country-italy",
+    "name": "Italy",
+    "region": "Italy",
+    "longitude": 12.367,
+    "latitude": 43.4283,
+    "aliases": [
+      "IT",
+      "Rome"
+    ]
+  },
+  {
+    "id": "country-ivory-coast",
+    "name": "Ivory Coast",
+    "region": "Ivory Coast",
+    "longitude": -5.6119,
+    "latitude": 7.5515,
+    "aliases": [
+      "Cote d'Ivoire",
+      "Côte d'Ivoire"
+    ]
+  },
+  {
+    "id": "country-jamaica",
+    "name": "Jamaica",
+    "region": "Jamaica",
+    "longitude": -77.3243,
+    "latitude": 18.1383,
+    "aliases": []
+  },
+  {
+    "id": "country-japan",
+    "name": "Japan",
+    "region": "Japan",
+    "longitude": 138.2529,
+    "latitude": 36.2048,
+    "aliases": [
+      "JP",
+      "Tokyo",
+      "Osaka",
+      "Kyoto"
+    ]
+  },
+  {
+    "id": "country-jordan",
+    "name": "Jordan",
+    "region": "Jordan",
+    "longitude": 36.7663,
+    "latitude": 31.2402,
+    "aliases": [
+      "Amman",
+      "Petra"
+    ]
+  },
+  {
+    "id": "country-kazakhstan",
+    "name": "Kazakhstan",
+    "region": "Kazakhstan",
+    "longitude": 67.2357,
+    "latitude": 48.4059,
+    "aliases": []
+  },
+  {
+    "id": "country-kenya",
+    "name": "Kenya",
+    "region": "Kenya",
+    "longitude": 37.7914,
+    "latitude": 0.5955,
+    "aliases": []
+  },
+  {
+    "id": "country-kiribati",
+    "name": "Kiribati",
+    "region": "Kiribati",
+    "longitude": -157.363,
+    "latitude": 1.8709,
+    "aliases": []
+  },
+  {
+    "id": "country-kosovo",
+    "name": "Kosovo",
+    "region": "Kosovo",
+    "longitude": 20.896,
+    "latitude": 42.579,
+    "aliases": []
+  },
+  {
+    "id": "country-kuwait",
+    "name": "Kuwait",
+    "region": "Kuwait",
+    "longitude": 47.6008,
+    "latitude": 29.3072,
+    "aliases": []
+  },
+  {
+    "id": "country-kyrgyzstan",
+    "name": "Kyrgyzstan",
+    "region": "Kyrgyzstan",
+    "longitude": 74.5871,
+    "latitude": 41.5187,
+    "aliases": []
+  },
+  {
+    "id": "country-laos",
+    "name": "Laos",
+    "region": "Laos",
+    "longitude": 103.7872,
+    "latitude": 18.4309,
+    "aliases": []
+  },
+  {
+    "id": "country-latvia",
+    "name": "Latvia",
+    "region": "Latvia",
+    "longitude": 24.8394,
+    "latitude": 56.8173,
+    "aliases": []
+  },
+  {
+    "id": "country-lebanon",
+    "name": "Lebanon",
+    "region": "Lebanon",
+    "longitude": 35.8684,
+    "latitude": 33.9102,
+    "aliases": []
+  },
+  {
+    "id": "country-lesotho",
+    "name": "Lesotho",
+    "region": "Lesotho",
+    "longitude": 28.1716,
+    "latitude": -29.6246,
+    "aliases": []
+  },
+  {
+    "id": "country-liberia",
+    "name": "Liberia",
+    "region": "Liberia",
+    "longitude": -9.4086,
+    "latitude": 6.4303,
+    "aliases": []
+  },
+  {
+    "id": "country-libya",
+    "name": "Libya",
+    "region": "Libya",
+    "longitude": 18.0304,
+    "latitude": 26.9882,
+    "aliases": []
+  },
+  {
+    "id": "country-liechtenstein",
+    "name": "Liechtenstein",
+    "region": "Liechtenstein",
+    "longitude": 9.5554,
+    "latitude": 47.166,
+    "aliases": []
+  },
+  {
+    "id": "country-lithuania",
+    "name": "Lithuania",
+    "region": "Lithuania",
+    "longitude": 23.8881,
+    "latitude": 55.2828,
+    "aliases": []
+  },
+  {
+    "id": "country-luxembourg",
+    "name": "Luxembourg",
+    "region": "Luxembourg",
+    "longitude": 5.9661,
+    "latitude": 49.7649,
+    "aliases": []
+  },
+  {
+    "id": "country-macau",
+    "name": "Macau",
+    "region": "Macau",
+    "longitude": 113.5439,
+    "latitude": 22.1987,
+    "aliases": [
+      "Macao"
+    ]
+  },
+  {
+    "id": "country-madagascar",
+    "name": "Madagascar",
+    "region": "Madagascar",
+    "longitude": 46.7294,
+    "latitude": -19.3012,
+    "aliases": []
+  },
+  {
+    "id": "country-malawi",
+    "name": "Malawi",
+    "region": "Malawi",
+    "longitude": 34.186,
+    "latitude": -13.1592,
+    "aliases": []
+  },
+  {
+    "id": "country-malaysia",
+    "name": "Malaysia",
+    "region": "Malaysia",
+    "longitude": 101.9758,
+    "latitude": 4.2105,
+    "aliases": [
+      "MY",
+      "KL",
+      "Kuala Lumpur"
+    ]
+  },
+  {
+    "id": "country-maldives",
+    "name": "Maldives",
+    "region": "Maldives",
+    "longitude": 73.2207,
+    "latitude": 3.2028,
+    "aliases": [
+      "MV",
+      "Male"
+    ]
+  },
+  {
+    "id": "country-mali",
+    "name": "Mali",
+    "region": "Mali",
+    "longitude": -3.5929,
+    "latitude": 17.2404,
+    "aliases": []
+  },
+  {
+    "id": "country-malta",
+    "name": "Malta",
+    "region": "Malta",
+    "longitude": 14.3754,
+    "latitude": 35.9375,
+    "aliases": []
+  },
+  {
+    "id": "country-marshall-islands",
+    "name": "Marshall Islands",
+    "region": "Marshall Islands",
+    "longitude": 171.1845,
+    "latitude": 7.1315,
+    "aliases": []
+  },
+  {
+    "id": "country-mauritania",
+    "name": "Mauritania",
+    "region": "Mauritania",
+    "longitude": -10.3487,
+    "latitude": 20.1803,
+    "aliases": []
+  },
+  {
+    "id": "country-mauritius",
+    "name": "Mauritius",
+    "region": "Mauritius",
+    "longitude": 57.5522,
+    "latitude": -20.3484,
+    "aliases": []
+  },
+  {
+    "id": "country-mexico",
+    "name": "Mexico",
+    "region": "Mexico",
+    "longitude": -102.2231,
+    "latitude": 23.9134,
+    "aliases": [
+      "MX"
+    ]
+  },
+  {
+    "id": "country-micronesia",
+    "name": "Micronesia",
+    "region": "Micronesia",
+    "longitude": 150.5508,
+    "latitude": 7.4256,
+    "aliases": []
+  },
+  {
+    "id": "country-moldova",
+    "name": "Moldova",
+    "region": "Moldova",
+    "longitude": 28.4197,
+    "latitude": 47.1964,
+    "aliases": []
+  },
+  {
+    "id": "country-monaco",
+    "name": "Monaco",
+    "region": "Monaco",
+    "longitude": 7.4246,
+    "latitude": 43.7384,
+    "aliases": []
+  },
+  {
+    "id": "country-mongolia",
+    "name": "Mongolia",
+    "region": "Mongolia",
+    "longitude": 103.0157,
+    "latitude": 46.9542,
+    "aliases": []
+  },
+  {
+    "id": "country-montenegro",
+    "name": "Montenegro",
+    "region": "Montenegro",
+    "longitude": 19.2854,
+    "latitude": 42.7878,
+    "aliases": []
+  },
+  {
+    "id": "country-morocco",
+    "name": "Morocco",
+    "region": "Morocco",
+    "longitude": -8.6937,
+    "latitude": 29.8154,
+    "aliases": [
+      "MA"
+    ]
+  },
+  {
+    "id": "country-mozambique",
+    "name": "Mozambique",
+    "region": "Mozambique",
+    "longitude": 35.5422,
+    "latitude": -17.1541,
+    "aliases": []
+  },
+  {
+    "id": "country-myanmar",
+    "name": "Myanmar",
+    "region": "Myanmar",
+    "longitude": 96.5132,
+    "latitude": 20.9448,
+    "aliases": [
+      "Burma"
+    ]
+  },
+  {
+    "id": "country-namibia",
+    "name": "Namibia",
+    "region": "Namibia",
+    "longitude": 17.1422,
+    "latitude": -22.0401,
+    "aliases": []
+  },
+  {
+    "id": "country-nauru",
+    "name": "Nauru",
+    "region": "Nauru",
+    "longitude": 166.9315,
+    "latitude": -0.5228,
+    "aliases": []
+  },
+  {
+    "id": "country-nepal",
+    "name": "Nepal",
+    "region": "Nepal",
+    "longitude": 84.0435,
+    "latitude": 28.249,
+    "aliases": []
+  },
+  {
+    "id": "country-netherlands",
+    "name": "Netherlands",
+    "region": "Netherlands",
+    "longitude": 5.2913,
+    "latitude": 52.1326,
+    "aliases": [
+      "Holland",
+      "Amsterdam"
+    ]
+  },
+  {
+    "id": "country-new-caledonia",
+    "name": "New Caledonia",
+    "region": "New Caledonia",
+    "longitude": 165.5284,
+    "latitude": -21.261,
+    "aliases": []
+  },
+  {
+    "id": "country-new-zealand",
+    "name": "New Zealand",
+    "region": "New Zealand",
+    "longitude": 174.886,
+    "latitude": -40.9006,
+    "aliases": [
+      "NZ"
+    ]
+  },
+  {
+    "id": "country-nicaragua",
+    "name": "Nicaragua",
+    "region": "Nicaragua",
+    "longitude": -85.0215,
+    "latitude": 12.8466,
+    "aliases": []
+  },
+  {
+    "id": "country-niger",
+    "name": "Niger",
+    "region": "Niger",
+    "longitude": 9.2747,
+    "latitude": 17.3404,
+    "aliases": []
+  },
+  {
+    "id": "country-nigeria",
+    "name": "Nigeria",
+    "region": "Nigeria",
+    "longitude": 7.9858,
+    "latitude": 9.5446,
+    "aliases": []
+  },
+  {
+    "id": "country-north-korea",
+    "name": "North Korea",
+    "region": "North Korea",
+    "longitude": 127.1308,
+    "latitude": 40.1297,
+    "aliases": [
+      "DPRK"
+    ]
+  },
+  {
+    "id": "country-north-macedonia",
+    "name": "North Macedonia",
+    "region": "North Macedonia",
+    "longitude": 21.6961,
+    "latitude": 41.6058,
+    "aliases": [
+      "Macedonia"
+    ]
+  },
+  {
+    "id": "country-norway",
+    "name": "Norway",
+    "region": "Norway",
+    "longitude": 8.4689,
+    "latitude": 60.472,
+    "aliases": []
+  },
+  {
+    "id": "country-oman",
+    "name": "Oman",
+    "region": "Oman",
+    "longitude": 56.0666,
+    "latitude": 20.5625,
+    "aliases": [
+      "Muscat"
+    ]
+  },
+  {
+    "id": "country-pakistan",
+    "name": "Pakistan",
+    "region": "Pakistan",
+    "longitude": 69.235,
+    "latitude": 29.9082,
+    "aliases": []
+  },
+  {
+    "id": "country-palau",
+    "name": "Palau",
+    "region": "Palau",
+    "longitude": 134.5825,
+    "latitude": 7.515,
+    "aliases": []
+  },
+  {
+    "id": "country-palestine",
+    "name": "Palestine",
+    "region": "Palestine",
+    "longitude": 35.2728,
+    "latitude": 31.9398,
+    "aliases": []
+  },
+  {
+    "id": "country-panama",
+    "name": "Panama",
+    "region": "Panama",
+    "longitude": -80.1093,
+    "latitude": 8.5326,
+    "aliases": []
+  },
+  {
+    "id": "country-papua-new-guinea",
+    "name": "Papua New Guinea",
+    "region": "Papua New Guinea",
+    "longitude": 144.3216,
+    "latitude": -6.6449,
+    "aliases": []
+  },
+  {
+    "id": "country-paraguay",
+    "name": "Paraguay",
+    "region": "Paraguay",
+    "longitude": -58.4318,
+    "latitude": -23.2297,
+    "aliases": []
+  },
+  {
+    "id": "country-peru",
+    "name": "Peru",
+    "region": "Peru",
+    "longitude": -74.4306,
+    "latitude": -9.1471,
+    "aliases": []
+  },
+  {
+    "id": "country-philippines",
+    "name": "Philippines",
+    "region": "Philippines",
+    "longitude": 121.774,
+    "latitude": 12.8797,
+    "aliases": [
+      "PH",
+      "Manila"
+    ]
+  },
+  {
+    "id": "country-poland",
+    "name": "Poland",
+    "region": "Poland",
+    "longitude": 19.3438,
+    "latitude": 52.1341,
+    "aliases": []
+  },
+  {
+    "id": "country-portugal",
+    "name": "Portugal",
+    "region": "Portugal",
+    "longitude": -8.2245,
+    "latitude": 39.3999,
+    "aliases": []
+  },
+  {
+    "id": "country-puerto-rico",
+    "name": "Puerto Rico",
+    "region": "Puerto Rico",
+    "longitude": -66.4791,
+    "latitude": 18.238,
+    "aliases": []
+  },
+  {
+    "id": "country-qatar",
+    "name": "Qatar",
+    "region": "Qatar",
+    "longitude": 51.1838,
+    "latitude": 25.321,
+    "aliases": [
+      "Doha"
+    ]
+  },
+  {
+    "id": "country-republic-of-the-congo",
+    "name": "Republic of the Congo",
+    "region": "Republic of the Congo",
+    "longitude": 15.136,
+    "latitude": -0.8367,
+    "aliases": [
+      "Congo-Brazzaville"
+    ]
+  },
+  {
+    "id": "country-romania",
+    "name": "Romania",
+    "region": "Romania",
+    "longitude": 24.9541,
+    "latitude": 45.8534,
+    "aliases": []
+  },
+  {
+    "id": "country-russia",
+    "name": "Russia",
+    "region": "Russia",
+    "longitude": 95,
+    "latitude": 61.5,
+    "aliases": [
+      "Russian Federation"
+    ]
+  },
+  {
+    "id": "country-rwanda",
+    "name": "Rwanda",
+    "region": "Rwanda",
+    "longitude": 29.9187,
+    "latitude": -2.0137,
+    "aliases": []
+  },
+  {
+    "id": "country-saint-kitts-and-nevis",
+    "name": "Saint Kitts and Nevis",
+    "region": "Saint Kitts and Nevis",
+    "longitude": -62.783,
+    "latitude": 17.3578,
+    "aliases": []
+  },
+  {
+    "id": "country-saint-lucia",
+    "name": "Saint Lucia",
+    "region": "Saint Lucia",
+    "longitude": -60.9789,
+    "latitude": 13.9094,
+    "aliases": []
+  },
+  {
+    "id": "country-saint-vincent-and-the-grenadines",
+    "name": "Saint Vincent and the Grenadines",
+    "region": "Saint Vincent and the Grenadines",
+    "longitude": -61.2872,
+    "latitude": 12.9843,
+    "aliases": []
+  },
+  {
+    "id": "country-samoa",
+    "name": "Samoa",
+    "region": "Samoa",
+    "longitude": -172.1046,
+    "latitude": -13.759,
+    "aliases": []
+  },
+  {
+    "id": "country-san-marino",
+    "name": "San Marino",
+    "region": "San Marino",
+    "longitude": 12.4578,
+    "latitude": 43.9424,
+    "aliases": []
+  },
+  {
+    "id": "country-sao-tome-and-principe",
+    "name": "Sao Tome and Principe",
+    "region": "Sao Tome and Principe",
+    "longitude": 6.6131,
+    "latitude": 0.1864,
+    "aliases": []
+  },
+  {
+    "id": "country-saudi-arabia",
+    "name": "Saudi Arabia",
+    "region": "Saudi Arabia",
+    "longitude": 44.6413,
+    "latitude": 24.0893,
+    "aliases": [
+      "KSA",
+      "Makkah",
+      "Mecca",
+      "Madinah",
+      "Riyadh"
+    ]
+  },
+  {
+    "id": "country-senegal",
+    "name": "Senegal",
+    "region": "Senegal",
+    "longitude": -14.506,
+    "latitude": 14.3536,
+    "aliases": []
+  },
+  {
+    "id": "country-serbia",
+    "name": "Serbia",
+    "region": "Serbia",
+    "longitude": 20.8369,
+    "latitude": 44.2232,
+    "aliases": []
+  },
+  {
+    "id": "country-seychelles",
+    "name": "Seychelles",
+    "region": "Seychelles",
+    "longitude": 55.492,
+    "latitude": -4.6796,
+    "aliases": []
+  },
+  {
+    "id": "country-sierra-leone",
+    "name": "Sierra Leone",
+    "region": "Sierra Leone",
+    "longitude": -11.7954,
+    "latitude": 8.5299,
+    "aliases": []
+  },
+  {
+    "id": "country-singapore",
+    "name": "Singapore",
+    "region": "Singapore",
+    "longitude": 103.8198,
+    "latitude": 1.3521,
+    "aliases": [
+      "SG",
+      "Singapura"
+    ]
+  },
+  {
+    "id": "country-slovakia",
+    "name": "Slovakia",
+    "region": "Slovakia",
+    "longitude": 19.4975,
+    "latitude": 48.7333,
+    "aliases": []
+  },
+  {
+    "id": "country-slovenia",
+    "name": "Slovenia",
+    "region": "Slovenia",
+    "longitude": 14.9342,
+    "latitude": 46.1259,
+    "aliases": []
+  },
+  {
+    "id": "country-solomon-islands",
+    "name": "Solomon Islands",
+    "region": "Solomon Islands",
+    "longitude": 159.1032,
+    "latitude": -7.9023,
+    "aliases": []
+  },
+  {
+    "id": "country-somalia",
+    "name": "Somalia",
+    "region": "Somalia",
+    "longitude": 45.6995,
+    "latitude": 4.7415,
+    "aliases": []
+  },
+  {
+    "id": "country-south-africa",
+    "name": "South Africa",
+    "region": "South Africa",
+    "longitude": 25.1581,
+    "latitude": -28.9233,
+    "aliases": [
+      "ZA"
+    ]
+  },
+  {
+    "id": "country-south-korea",
+    "name": "South Korea",
+    "region": "South Korea",
+    "longitude": 127.8199,
+    "latitude": 36.4187,
+    "aliases": [
+      "Korea",
+      "Republic of Korea",
+      "KR",
+      "Seoul"
+    ]
+  },
+  {
+    "id": "country-south-sudan",
+    "name": "South Sudan",
+    "region": "South Sudan",
+    "longitude": 30.202,
+    "latitude": 7.2931,
+    "aliases": []
+  },
+  {
+    "id": "country-spain",
+    "name": "Spain",
+    "region": "Spain",
+    "longitude": -3.7492,
+    "latitude": 40.4637,
+    "aliases": [
+      "ES"
+    ]
+  },
+  {
+    "id": "country-sri-lanka",
+    "name": "Sri Lanka",
+    "region": "Sri Lanka",
+    "longitude": 80.6679,
+    "latitude": 7.6995,
+    "aliases": []
+  },
+  {
+    "id": "country-sudan",
+    "name": "Sudan",
+    "region": "Sudan",
+    "longitude": 29.8306,
+    "latitude": 15.9716,
+    "aliases": []
+  },
+  {
+    "id": "country-suriname",
+    "name": "Suriname",
+    "region": "Suriname",
+    "longitude": -55.9115,
+    "latitude": 4.1197,
+    "aliases": []
+  },
+  {
+    "id": "country-sweden",
+    "name": "Sweden",
+    "region": "Sweden",
+    "longitude": 16.1091,
+    "latitude": 62.4185,
+    "aliases": []
+  },
+  {
+    "id": "country-switzerland",
+    "name": "Switzerland",
+    "region": "Switzerland",
+    "longitude": 8.1158,
+    "latitude": 46.7928,
+    "aliases": [
+      "Swiss",
+      "Zurich"
+    ]
+  },
+  {
+    "id": "country-syria",
+    "name": "Syria",
+    "region": "Syria",
+    "longitude": 38.5234,
+    "latitude": 35.0085,
+    "aliases": []
+  },
+  {
+    "id": "country-taiwan",
+    "name": "Taiwan",
+    "region": "Taiwan",
+    "longitude": 120.9716,
+    "latitude": 23.739,
+    "aliases": [
+      "TW",
+      "Taipei"
+    ]
+  },
+  {
+    "id": "country-tajikistan",
+    "name": "Tajikistan",
+    "region": "Tajikistan",
+    "longitude": 71.0477,
+    "latitude": 38.5892,
+    "aliases": []
+  },
+  {
+    "id": "country-tanzania",
+    "name": "Tanzania",
+    "region": "Tanzania",
+    "longitude": 34.7417,
+    "latitude": -6.2507,
+    "aliases": []
+  },
+  {
+    "id": "country-thailand",
+    "name": "Thailand",
+    "region": "Thailand",
+    "longitude": 101.0025,
+    "latitude": 14.9807,
+    "aliases": [
+      "TH",
+      "Bangkok",
+      "Phuket"
+    ]
+  },
+  {
+    "id": "country-timor-leste",
+    "name": "Timor-Leste",
+    "region": "Timor-Leste",
+    "longitude": 125.9673,
+    "latitude": -8.7679,
+    "aliases": [
+      "East Timor"
+    ]
+  },
+  {
+    "id": "country-togo",
+    "name": "Togo",
+    "region": "Togo",
+    "longitude": 0.9981,
+    "latitude": 8.4346,
+    "aliases": []
+  },
+  {
+    "id": "country-tonga",
+    "name": "Tonga",
+    "region": "Tonga",
+    "longitude": -175.1982,
+    "latitude": -21.179,
+    "aliases": []
+  },
+  {
+    "id": "country-trinidad-and-tobago",
+    "name": "Trinidad and Tobago",
+    "region": "Trinidad and Tobago",
+    "longitude": -61.3314,
+    "latitude": 10.4285,
+    "aliases": []
+  },
+  {
+    "id": "country-tunisia",
+    "name": "Tunisia",
+    "region": "Tunisia",
+    "longitude": 9.5387,
+    "latitude": 34.1438,
+    "aliases": []
+  },
+  {
+    "id": "country-turkey",
+    "name": "Turkey",
+    "region": "Turkey",
+    "longitude": 35.3747,
+    "latitude": 39.0635,
+    "aliases": [
+      "Turkiye",
+      "Türkiye",
+      "Istanbul"
+    ]
+  },
+  {
+    "id": "country-turkmenistan",
+    "name": "Turkmenistan",
+    "region": "Turkmenistan",
+    "longitude": 59.3484,
+    "latitude": 39.1022,
+    "aliases": []
+  },
+  {
+    "id": "country-tuvalu",
+    "name": "Tuvalu",
+    "region": "Tuvalu",
+    "longitude": 177.6493,
+    "latitude": -7.1095,
+    "aliases": []
+  },
+  {
+    "id": "country-uganda",
+    "name": "Uganda",
+    "region": "Uganda",
+    "longitude": 32.3574,
+    "latitude": 1.2951,
+    "aliases": []
+  },
+  {
+    "id": "country-ukraine",
+    "name": "Ukraine",
+    "region": "Ukraine",
+    "longitude": 31.2924,
+    "latitude": 49.1866,
+    "aliases": []
+  },
+  {
+    "id": "country-united-arab-emirates",
+    "name": "United Arab Emirates",
+    "region": "United Arab Emirates",
+    "longitude": 54.2004,
+    "latitude": 23.871,
+    "aliases": [
+      "UAE",
+      "Dubai",
+      "Abu Dhabi"
+    ]
+  },
+  {
+    "id": "country-united-kingdom",
+    "name": "United Kingdom",
+    "region": "United Kingdom",
+    "longitude": -2.5,
+    "latitude": 54,
+    "aliases": [
+      "UK",
+      "Britain",
+      "Great Britain",
+      "England",
+      "Scotland",
+      "Wales"
+    ]
+  },
+  {
+    "id": "country-united-states",
+    "name": "United States",
+    "region": "United States",
+    "longitude": -98.5795,
+    "latitude": 39.8283,
+    "aliases": [
+      "USA",
+      "US",
+      "America",
+      "United States of America"
+    ]
+  },
+  {
+    "id": "country-uruguay",
+    "name": "Uruguay",
+    "region": "Uruguay",
+    "longitude": -56.0099,
+    "latitude": -32.7738,
+    "aliases": []
+  },
+  {
+    "id": "country-uzbekistan",
+    "name": "Uzbekistan",
+    "region": "Uzbekistan",
+    "longitude": 63.365,
+    "latitude": 41.7711,
+    "aliases": []
+  },
+  {
+    "id": "country-vanuatu",
+    "name": "Vanuatu",
+    "region": "Vanuatu",
+    "longitude": 166.9075,
+    "latitude": -15.2236,
+    "aliases": []
+  },
+  {
+    "id": "country-vatican-city",
+    "name": "Vatican City",
+    "region": "Vatican City",
+    "longitude": 12.4534,
+    "latitude": 41.9029,
+    "aliases": [
+      "Holy See"
+    ]
+  },
+  {
+    "id": "country-venezuela",
+    "name": "Venezuela",
+    "region": "Venezuela",
+    "longitude": -66.1532,
+    "latitude": 7.1608,
+    "aliases": []
+  },
+  {
+    "id": "country-vietnam",
+    "name": "Vietnam",
+    "region": "Vietnam",
+    "longitude": 108.2772,
+    "latitude": 14.0583,
+    "aliases": [
+      "Viet Nam"
+    ]
+  },
+  {
+    "id": "country-western-sahara",
+    "name": "Western Sahara",
+    "region": "Western Sahara",
+    "longitude": -12.1861,
+    "latitude": 24.2782,
+    "aliases": []
+  },
+  {
+    "id": "country-yemen",
+    "name": "Yemen",
+    "region": "Yemen",
+    "longitude": 47.5151,
+    "latitude": 15.9221,
+    "aliases": []
+  },
+  {
+    "id": "country-zambia",
+    "name": "Zambia",
+    "region": "Zambia",
+    "longitude": 27.7613,
+    "latitude": -13.393,
+    "aliases": []
+  },
+  {
+    "id": "country-zimbabwe",
+    "name": "Zimbabwe",
+    "region": "Zimbabwe",
+    "longitude": 29.7886,
+    "latitude": -18.9003,
+    "aliases": []
+  }
+]

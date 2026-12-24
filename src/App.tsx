@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { FeatureCollection, Geometry } from 'geojson';
-import { AlertCircle, HelpCircle, Loader2, RotateCcw, Undo2, X } from 'lucide-react';
+import { AlertCircle, Globe, HelpCircle, Loader2, MapPin, RotateCcw, Undo2, X } from 'lucide-react';
 import { ConfirmDialog } from './components/ConfirmDialog';
 import { HomePage } from './components/HomePage';
 import { InstructionsModal } from './components/InstructionsModal';
@@ -19,7 +19,11 @@ import {
   disposeUnreferencedMedia,
   ImageValidationError,
 } from './lib/imageProcessing';
-import { createMalaysiaMapModel, type MalaysiaMapModel } from './lib/mapProjection';
+import {
+  createMalaysiaMapModel,
+  createWorldMapModel,
+  type MalaysiaMapModel,
+} from './lib/mapProjection';
 import {
   MAX_GROUPS,
   MAX_PHOTOS,
@@ -38,6 +42,7 @@ import type {
   CatalogDestination,
   JourneySettings,
   Location,
+  MapScope,
   MediaItem,
   PlayerStatus,
 } from './types/trip';
@@ -81,16 +86,27 @@ interface UndoSnapshot {
 
 export function App() {
   const [activeView, setActiveView] = useState<'home' | 'editor'>(() => {
-    if (typeof window !== 'undefined' && window.location.hash === '#editor') {
+    if (typeof window !== 'undefined' && window.location.hash.startsWith('#editor')) {
       return 'editor';
     }
     return 'home';
   });
+  const [mapScope, setMapScope] = useState<MapScope>(() => {
+    if (typeof window !== 'undefined' && window.location.hash === '#editor-world') {
+      return 'world';
+    }
+    return 'malaysia';
+  });
   const [instructionsOpen, setInstructionsOpen] = useState(false);
 
-  const [mapModel, setMapModel] = useState<MalaysiaMapModel | null>(null);
-  const [catalog, setCatalog] = useState<CatalogDestination[]>([]);
+  const [malaysiaMapModel, setMalaysiaMapModel] = useState<MalaysiaMapModel | null>(null);
+  const [worldMapModel, setWorldMapModel] = useState<MalaysiaMapModel | null>(null);
+  const [malaysiaCatalog, setMalaysiaCatalog] = useState<CatalogDestination[]>([]);
+  const [worldCatalog, setWorldCatalog] = useState<CatalogDestination[]>([]);
   const [bootError, setBootError] = useState<string | null>(null);
+
+  const mapModel = mapScope === 'world' ? worldMapModel : malaysiaMapModel;
+  const catalog = mapScope === 'world' ? worldCatalog : malaysiaCatalog;
 
   const [items, setItems] = useState<MediaItem[]>([]);
   const [settings, setSettings] = useState<JourneySettings>(createDefaultSettings);
@@ -116,6 +132,9 @@ export function App() {
   const [editorNotice, setEditorNotice] = useState<string | null>(null);
   const [groupAnnouncement, setGroupAnnouncement] = useState('');
   const [resetConfirmOpen, setResetConfirmOpen] = useState(false);
+  const [muteConfirm, setMuteConfirm] = useState<
+    'preview' | 'no-music' | 'export-mp4' | 'export-webm' | null
+  >(null);
 
   // Export states
   const [exportCaps, setExportCaps] = useState<ExportCapabilities | null>(null);
@@ -133,7 +152,7 @@ export function App() {
   const settingsRef = useRef(settings);
   settingsRef.current = settings;
 
-  // Boot: load Malaysia ADM1 GeoJSON, surrounding Southeast Asia land context, and full district catalog
+  // Boot: load Malaysia ADM1 + surrounding land + districts AND World countries GeoJSON + country list
   useEffect(() => {
     let active = true;
     Promise.all([
@@ -148,20 +167,30 @@ export function App() {
         if (!r.ok) throw new Error(`Catalog HTTP ${r.status}`);
         return r.json() as Promise<CatalogDestination[]>;
       }),
+      fetch('/data/world-countries.geojson').then((r) => {
+        if (!r.ok) throw new Error(`World Map HTTP ${r.status}`);
+        return r.json() as Promise<FeatureCollection<Geometry, Record<string, unknown>>>;
+      }),
+      fetch('/data/world-destinations.json').then((r) => {
+        if (!r.ok) throw new Error(`World Catalog HTTP ${r.status}`);
+        return r.json() as Promise<CatalogDestination[]>;
+      }),
     ])
-      .then(([mysGeo, surrGeo, destinations]) => {
+      .then(([mysGeo, surrGeo, destinations, worldGeo, worldDestinations]) => {
         if (!active) return;
-        setMapModel(
+        setMalaysiaMapModel(
           createMalaysiaMapModel(
             mysGeo,
             surrGeo as FeatureCollection<Geometry, Record<string, unknown>> | null,
           ),
         );
-        setCatalog(destinations);
+        setMalaysiaCatalog(destinations);
+        setWorldMapModel(createWorldMapModel(worldGeo));
+        setWorldCatalog(worldDestinations);
       })
       .catch(() => {
         if (!active) return;
-        setBootError('Unable to load bundled Malaysia map data. Please reload the page.');
+        setBootError('Unable to load bundled map data. Please reload the page.');
       });
 
     return () => {
@@ -372,7 +401,7 @@ export function App() {
       if (errors.length > 0) setUploadErrors(errors);
       setIsUploading(false);
     },
-    [catalog, mapModel, commitItemsChange],
+    [catalog, mapModel, mapScope, commitItemsChange],
   );
 
   // Replace individual media item while preserving location & order
@@ -440,7 +469,7 @@ export function App() {
       if (!target) return;
 
       const trimmed = rawText.trim();
-      const resolution = resolveCommittedLocation(rawText, catalog, mapModel);
+      const resolution = resolveCommittedLocation(rawText, catalog, mapModel, mapScope);
       const nextItems = cur.map((it) => {
         if (it.id !== mediaId) return it;
         if (resolution.status === 'empty') {
@@ -478,7 +507,7 @@ export function App() {
               : 'Location could not be resolved.',
       });
     },
-    [catalog, mapModel, commitItemsChange],
+    [catalog, mapModel, mapScope, commitItemsChange],
   );
 
   const handleSelectLocation = useCallback(
@@ -546,6 +575,10 @@ export function App() {
     },
     [commitItemsChange],
   );
+
+  const handleUpdateNote = useCallback((mediaId: string, note: string) => {
+    setItems((prev) => prev.map((it) => (it.id === mediaId ? { ...it, note } : it)));
+  }, []);
 
   const handleUndo = useCallback(() => {
     const snap = undoRef.current;
@@ -657,105 +690,193 @@ export function App() {
   );
 
   // Video Export (MP4 via WebCodecs + mp4-muxer, or explicit WebM fallback)
-  const handleStartMp4Export = useCallback(async () => {
-    if (!mapModel || !derived.playable || isExporting) return;
-    setStatus((prev) => (prev === 'playing' ? 'paused' : prev));
-    setIsExporting(true);
-    setExportError(null);
-    setExportProgress({ percent: 0, stage: 'Starting MP4 export…' });
+  const executeMp4Export = useCallback(
+    async (forceSilent = false) => {
+      if (!mapModel || !derived.playable || isExporting) return;
+      setStatus((prev) => (prev === 'playing' ? 'paused' : prev));
+      setIsExporting(true);
+      setExportError(null);
+      setExportProgress({ percent: 0, stage: 'Starting MP4 export…' });
 
-    const controller = new AbortController();
-    exportAbortRef.current = controller;
+      const controller = new AbortController();
+      exportAbortRef.current = controller;
 
-    try {
-      const result = await exportJourneyMp4({
-        mapModel,
-        settings: settingsRef.current,
-        groups: derived.groups,
-        mediaById,
-        reducedMotion,
-        signal: controller.signal,
-        onProgress: setExportProgress,
-      });
+      try {
+        const exportSettings = forceSilent
+          ? { ...settingsRef.current, audioSelection: { kind: 'none' as const } }
+          : settingsRef.current;
+        const result = await exportJourneyMp4({
+          mapModel,
+          settings: exportSettings,
+          groups: derived.groups,
+          mediaById,
+          reducedMotion,
+          signal: controller.signal,
+          onProgress: setExportProgress,
+        });
 
-      const filename = sanitizeVideoFilename(
-        settingsRef.current.leftTitle,
-        settingsRef.current.rightTitle,
-        'mp4',
-      );
-      triggerBlobDownload(result.blob, filename);
-      setGroupAnnouncement(
-        `Exported ${result.width} by ${result.height} MP4 video (${result.durationSeconds.toFixed(1)} seconds).`,
-      );
-    } catch (err) {
-      if (err instanceof DOMException && err.name === 'AbortError') {
-        setExportError(null);
-      } else {
-        setExportError(
-          err instanceof Error
-            ? err.message
-            : 'MP4 export failed in this browser. Try WebM fallback or another supported browser.',
+        const filename = sanitizeVideoFilename(
+          settingsRef.current.leftTitle,
+          settingsRef.current.rightTitle,
+          'mp4',
         );
+        triggerBlobDownload(result.blob, filename);
+        setGroupAnnouncement(
+          `Exported ${result.width} by ${result.height} MP4 video (${result.durationSeconds.toFixed(1)} seconds).`,
+        );
+      } catch (err) {
+        if (err instanceof DOMException && err.name === 'AbortError') {
+          setExportError(null);
+        } else {
+          setExportError(
+            err instanceof Error
+              ? err.message
+              : 'MP4 export failed in this browser. Try WebM fallback or another supported browser.',
+          );
+        }
+      } finally {
+        setIsExporting(false);
+        setExportProgress(null);
+        exportAbortRef.current = null;
       }
-    } finally {
-      setIsExporting(false);
-      setExportProgress(null);
-      exportAbortRef.current = null;
-    }
-  }, [mapModel, derived.playable, derived.groups, mediaById, reducedMotion, isExporting]);
+    },
+    [mapModel, derived.playable, derived.groups, mediaById, reducedMotion, isExporting],
+  );
 
-  const handleStartWebmExport = useCallback(async () => {
+  const handleStartMp4Export = useCallback(() => {
+    if (!mapModel || !derived.playable || isExporting) return;
+    if (settingsRef.current.audioSelection.kind === 'none' || isMuted) {
+      setMuteConfirm('export-mp4');
+      return;
+    }
+    void executeMp4Export(false);
+  }, [mapModel, derived.playable, isExporting, isMuted, executeMp4Export]);
+
+  const executeWebmExport = useCallback(
+    async (forceSilent = false) => {
+      if (!mapModel || !derived.playable || isExporting || !exportCaps?.webmMimeType) return;
+      setStatus((prev) => (prev === 'playing' ? 'paused' : prev));
+      setIsExporting(true);
+      setExportError(null);
+      setExportProgress({ percent: 0, stage: 'Starting WebM fallback export…' });
+
+      const controller = new AbortController();
+      exportAbortRef.current = controller;
+
+      try {
+        const exportSettings = forceSilent
+          ? { ...settingsRef.current, audioSelection: { kind: 'none' as const } }
+          : settingsRef.current;
+        const result = await exportJourneyWebmFallback({
+          mapModel,
+          settings: exportSettings,
+          groups: derived.groups,
+          mediaById,
+          reducedMotion,
+          mimeType: exportCaps.webmMimeType,
+          signal: controller.signal,
+          onProgress: setExportProgress,
+        });
+
+        const filename = sanitizeVideoFilename(
+          settingsRef.current.leftTitle,
+          settingsRef.current.rightTitle,
+          'webm',
+        );
+        triggerBlobDownload(result.blob, filename);
+      } catch (err) {
+        if (err instanceof DOMException && err.name === 'AbortError') {
+          setExportError(null);
+        } else {
+          setExportError(err instanceof Error ? err.message : 'WebM export failed.');
+        }
+      } finally {
+        setIsExporting(false);
+        setExportProgress(null);
+        exportAbortRef.current = null;
+      }
+    },
+    [mapModel, derived.playable, derived.groups, mediaById, reducedMotion, isExporting, exportCaps],
+  );
+
+  const handleStartWebmExport = useCallback(() => {
     if (!mapModel || !derived.playable || isExporting || !exportCaps?.webmMimeType) return;
-    setStatus((prev) => (prev === 'playing' ? 'paused' : prev));
-    setIsExporting(true);
-    setExportError(null);
-    setExportProgress({ percent: 0, stage: 'Starting WebM fallback export…' });
-
-    const controller = new AbortController();
-    exportAbortRef.current = controller;
-
-    try {
-      const result = await exportJourneyWebmFallback({
-        mapModel,
-        settings: settingsRef.current,
-        groups: derived.groups,
-        mediaById,
-        reducedMotion,
-        mimeType: exportCaps.webmMimeType,
-        signal: controller.signal,
-        onProgress: setExportProgress,
-      });
-
-      const filename = sanitizeVideoFilename(
-        settingsRef.current.leftTitle,
-        settingsRef.current.rightTitle,
-        'webm',
-      );
-      triggerBlobDownload(result.blob, filename);
-    } catch (err) {
-      if (err instanceof DOMException && err.name === 'AbortError') {
-        setExportError(null);
-      } else {
-        setExportError(err instanceof Error ? err.message : 'WebM export failed.');
-      }
-    } finally {
-      setIsExporting(false);
-      setExportProgress(null);
-      exportAbortRef.current = null;
+    if (settingsRef.current.audioSelection.kind === 'none' || isMuted) {
+      setMuteConfirm('export-webm');
+      return;
     }
-  }, [mapModel, derived.playable, derived.groups, mediaById, reducedMotion, isExporting, exportCaps]);
+    void executeWebmExport(false);
+  }, [mapModel, derived.playable, isExporting, exportCaps, isMuted, executeWebmExport]);
+
+  const handleToggleMuteWithConfirm = useCallback(() => {
+    if (settingsRef.current.audioSelection.kind === 'none') {
+      setIsMuted((prev) => !prev);
+      return;
+    }
+    if (!isMuted) {
+      setMuteConfirm('preview');
+      return;
+    }
+    setIsMuted(false);
+  }, [isMuted]);
+
+  const handleRequestNoMusic = useCallback(() => {
+    if (settingsRef.current.audioSelection.kind === 'none') return;
+    setMuteConfirm('no-music');
+  }, []);
 
   const handleCancelExport = useCallback(() => {
     exportAbortRef.current?.abort();
   }, []);
 
-  const navigateToEditor = useCallback(() => {
-    setActiveView('editor');
-    if (typeof window !== 'undefined') {
-      window.history.replaceState(null, '', '#editor');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-  }, []);
+  const handleSelectMapScope = useCallback(
+    (nextScope: MapScope) => {
+      if (nextScope === mapScope) return;
+      setStatus((prev) => (prev === 'playing' ? 'paused' : prev));
+      setMapScope(nextScope);
+      setEditorNotice(null);
+      setExportError(null);
+
+      // Keep uploaded photos/videos, but clear incompatible locations from the previous map scope
+      if (itemsRef.current.length > 0) {
+        const cleared = itemsRef.current.map((it) => ({
+          ...it,
+          explicitLocationText: '',
+          resolvedLocation: null,
+          locationError: null,
+        }));
+        commitItemsChange(cleared, {
+          clearUndo: true,
+          announcement:
+            nextScope === 'world'
+              ? 'Switched to Worldwide map. Choose country names for your items.'
+              : 'Switched to Malaysia map. Choose Malaysian districts for your items.',
+        });
+      }
+      if (typeof window !== 'undefined' && activeView === 'editor') {
+        window.history.replaceState(
+          null,
+          '',
+          nextScope === 'world' ? '#editor-world' : '#editor',
+        );
+      }
+    },
+    [mapScope, activeView, commitItemsChange],
+  );
+
+  const navigateToEditor = useCallback(
+    (scope: MapScope) => {
+      if (scope !== mapScope) {
+        handleSelectMapScope(scope);
+      }
+      setActiveView('editor');
+      if (typeof window !== 'undefined') {
+        window.history.replaceState(null, '', scope === 'world' ? '#editor-world' : '#editor');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    },
+    [mapScope, handleSelectMapScope],
+  );
 
   const navigateToHome = useCallback(() => {
     setStatus((prev) => (prev === 'playing' ? 'paused' : prev));
@@ -770,44 +891,81 @@ export function App() {
     <div className="flex min-h-[100dvh] flex-col bg-[#F1EFEA] text-[#2E2360] lg:h-[100dvh] lg:overflow-hidden">
       {/* Illustrated Folded-Map Header Bar */}
       <header className="z-30 shrink-0 border-b-2 border-[#4A3B8F] bg-[#FCFBF7]">
-        <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-2 px-4 py-2 sm:px-6">
+        <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-1.5 px-3 py-2 sm:gap-2 sm:px-6">
           <div className="flex min-w-0 items-center">
             <button
               type="button"
               onClick={navigateToHome}
-              className="group inline-flex items-center gap-2 text-left"
+              className="group inline-flex items-center gap-1.5 text-left sm:gap-2"
             >
               <TeardropPin number="M" className="h-6 w-5 shrink-0 transition-transform group-hover:-rotate-6" />
-              <span className="truncate text-base font-extrabold tracking-tight text-[#4A3B8F] sm:text-lg">
+              <span className="truncate text-sm font-extrabold tracking-tight text-[#4A3B8F] sm:text-lg">
                 Once Upon a Miles
               </span>
             </button>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center justify-end gap-1.5 sm:gap-2">
             {activeView === 'editor' && (
               <>
+                {/* Compact Malaysia / Worldwide scope toggle inside Editor */}
+                <div
+                  role="group"
+                  aria-label="Map mode"
+                  className="inline-flex items-center rounded-full border-2 border-[#4A3B8F] bg-white p-0.5"
+                >
+                  <button
+                    type="button"
+                    onClick={() => handleSelectMapScope('malaysia')}
+                    aria-pressed={mapScope === 'malaysia'}
+                    className={`inline-flex min-h-[28px] items-center gap-1 rounded-full px-2 py-0.5 text-[10.5px] font-bold transition sm:px-2.5 sm:text-[11px] ${
+                      mapScope === 'malaysia'
+                        ? 'bg-[#4A3B8F] text-white'
+                        : 'text-[#4A3B8F] hover:bg-[#FCE6F4]'
+                    }`}
+                  >
+                    <MapPin className="h-3 w-3 shrink-0" aria-hidden="true" />
+                    <span>Malaysia</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleSelectMapScope('world')}
+                    aria-pressed={mapScope === 'world'}
+                    className={`inline-flex min-h-[28px] items-center gap-1 rounded-full px-2 py-0.5 text-[10.5px] font-bold transition sm:px-2.5 sm:text-[11px] ${
+                      mapScope === 'world'
+                        ? 'bg-[#4A3B8F] text-white'
+                        : 'text-[#4A3B8F] hover:bg-[#E6F5FC]'
+                    }`}
+                  >
+                    <Globe className="h-3 w-3 shrink-0" aria-hidden="true" />
+                    <span>World</span>
+                  </button>
+                </div>
+
                 <button
                   type="button"
                   onClick={() => setReducedMotion((prev) => !prev)}
                   aria-pressed={reducedMotion}
-                  className={`min-h-[32px] rounded-full border-2 border-[#4A3B8F] px-3 py-0.5 text-xs font-bold transition ${
+                  className={`min-h-[34px] rounded-full border-2 border-[#4A3B8F] px-2.5 py-0.5 text-[11px] font-bold transition sm:px-3 sm:text-xs ${
                     reducedMotion
                       ? 'bg-[#4A3B8F] text-white'
                       : 'bg-white text-[#4A3B8F] hover:bg-[#E6F5FC]'
                   }`}
                 >
-                  Reduced Motion{reducedMotion ? ': ON' : ''}
+                  <span className="hidden sm:inline">Reduced Motion</span>
+                  <span className="sm:hidden">Motion</span>
+                  {reducedMotion ? ': ON' : ''}
                 </button>
 
                 <button
                   type="button"
                   onClick={() => setResetConfirmOpen(true)}
                   disabled={items.length === 0 && !hasUserContent}
-                  className="map-btn-secondary inline-flex min-h-[32px] items-center gap-1 px-3 py-0.5 text-xs font-bold disabled:cursor-not-allowed disabled:opacity-40"
+                  aria-label="Reset journey"
+                  className="map-btn-secondary inline-flex min-h-[34px] items-center gap-1 px-2.5 py-0.5 text-[11px] font-bold sm:px-3 sm:text-xs disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Reset</span>
+                  <span className="hidden min-[400px]:inline">Reset</span>
                 </button>
               </>
             )}
@@ -815,7 +973,7 @@ export function App() {
             <button
               type="button"
               onClick={() => setInstructionsOpen(true)}
-              className="map-btn-secondary inline-flex min-h-[32px] items-center gap-1.5 px-3.5 py-0.5 text-xs font-bold sm:text-sm"
+              className="map-btn-secondary inline-flex min-h-[34px] items-center gap-1 px-2.5 py-0.5 text-xs font-bold sm:gap-1.5 sm:px-3.5 sm:text-sm"
             >
               <HelpCircle className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Manual</span>
@@ -826,7 +984,11 @@ export function App() {
 
       {/* Main View: Full-Screen Illustrated Map Homepage OR Split Editor (Left Fixed, Right Scrolls) */}
       {activeView === 'home' ? (
-        <HomePage hasExistingSession={hasUserContent} onStartEditor={navigateToEditor} />
+        <HomePage
+          hasExistingSession={hasUserContent}
+          activeScope={mapScope}
+          onStartEditor={navigateToEditor}
+        />
       ) : bootError ? (
         <main className="mx-auto max-w-md px-4 py-16 text-center">
           <div className="map-card p-6">
@@ -838,7 +1000,7 @@ export function App() {
         <main className="flex flex-1 items-center justify-center px-4 py-20 text-sm font-bold text-[#4A3B8F]">
           <div className="map-card inline-flex items-center px-5 py-3">
             <Loader2 className="mr-2 h-4 w-4 animate-spin text-[#4A3B8F]" aria-hidden="true" />
-            <span>Unfolding Malaysia Map…</span>
+            <span>Unfolding {mapScope === 'world' ? 'World' : 'Malaysia'} Map…</span>
           </div>
         </main>
       ) : (
@@ -846,7 +1008,7 @@ export function App() {
           {/* LEFT SIDE STAYS FIXED: Illustrated Folded-Map Preview Stage + Playback Bar + Route Strip */}
           <section
             aria-label="Journey Preview"
-            className="map-folded-paper relative flex flex-col items-center justify-center border-b-2 border-[#4A3B8F] px-4 py-3 sm:px-6 lg:h-full lg:overflow-hidden lg:border-b-0 lg:border-r-2 lg:py-3"
+            className="map-folded-paper relative flex flex-col items-center justify-center border-b-2 border-[#4A3B8F] px-3 py-3 sm:px-6 lg:h-full lg:overflow-hidden lg:border-b-0 lg:border-r-2 lg:py-3"
           >
             {/* Subtle decorative pink geometric corner & dashed doodle behind preview */}
             <svg
@@ -902,7 +1064,7 @@ export function App() {
                   hasAudioTrack={settings.audioSelection.kind !== 'none'}
                   onPlayPause={handlePlayPause}
                   onSeek={handleSeek}
-                  onToggleMute={() => setIsMuted((prev) => !prev)}
+                  onToggleMute={handleToggleMuteWithConfirm}
                   onToggleLoop={() => setLoopEnabled((prev) => !prev)}
                 />
               </div>
@@ -963,9 +1125,9 @@ export function App() {
           {/* RIGHT SIDE ONLY SCROLLS: Illustrated Map Sketchbook Editor Controls */}
           <section
             aria-label="Media and Settings Editor"
-            className="map-scroll bg-[#F1EFEA] px-4 py-4 sm:px-5 lg:h-full lg:overflow-y-auto"
+            className="map-scroll bg-[#F1EFEA] px-3 py-3.5 sm:px-5 sm:py-4 lg:h-full lg:overflow-y-auto"
           >
-            <div className="map-card mx-auto max-w-2xl space-y-4 p-4 sm:p-5">
+            <div className="map-card mx-auto max-w-2xl space-y-4 p-3.5 sm:p-5">
               {/* Media Section Header + Counters + Undo */}
               <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-dashed border-[#4A3B8F]/25 pb-3">
                 <div>
@@ -977,7 +1139,7 @@ export function App() {
                       {derived.groups.length} {derived.groups.length === 1 ? 'stop' : 'stops'}
                     </span>
                     <span className="rounded-full bg-[#E6F5FC] px-2.5 py-0.5 text-[#4A3B8F]">
-                      {items.length}/{MAX_PHOTOS} items
+                      {items.length} / {MAX_PHOTOS} max
                     </span>
                   </p>
                 </div>
@@ -1044,10 +1206,12 @@ export function App() {
                 items={items}
                 assignmentsByMediaId={derived.assignmentsByMediaId}
                 catalog={catalog}
+                mapScope={mapScope}
                 isUploading={isUploading}
                 onAddFiles={(files) => void handleAddFiles(files)}
                 onCommitLocationText={handleCommitLocationText}
                 onSelectLocation={handleSelectLocation}
+                onUpdateNote={handleUpdateNote}
                 onReplaceMedia={(id, file) => void handleReplaceMedia(id, file)}
                 onDeleteMedia={handleDeleteMedia}
                 onReorderMedia={handleReorderMedia}
@@ -1063,11 +1227,12 @@ export function App() {
                 exportError={exportError}
                 isExporting={isExporting}
                 onUpdateSettings={handleUpdateSettings}
+                onRequestNoMusic={handleRequestNoMusic}
                 onUploadSelfie={(f) => void handleUploadSelfie(f)}
                 onUploadOpeningPhoto={(f) => void handleUploadOpeningPhoto(f)}
                 onRemoveOpeningPhoto={handleRemoveOpeningPhoto}
-                onStartMp4Export={() => void handleStartMp4Export()}
-                onStartWebmExport={() => void handleStartWebmExport()}
+                onStartMp4Export={handleStartMp4Export}
+                onStartWebmExport={handleStartWebmExport}
                 onCancelExport={handleCancelExport}
               />
 
@@ -1089,6 +1254,50 @@ export function App() {
       <InstructionsModal
         open={instructionsOpen}
         onClose={() => setInstructionsOpen(false)}
+      />
+
+      {/* Confirmation for muting preview / selecting No Music / exporting muted video */}
+      <ConfirmDialog
+        open={muteConfirm !== null}
+        title={
+          muteConfirm === 'preview'
+            ? 'Mute video sound?'
+            : muteConfirm === 'no-music'
+              ? 'Remove music from your video?'
+              : 'Export video without sound?'
+        }
+        description={
+          muteConfirm === 'preview'
+            ? 'Warning: Your video audio will be muted during playback and export until you unmute it. Are you sure you want to mute?'
+            : muteConfirm === 'no-music'
+              ? 'Warning: Choosing "No Music" will mute your video so the exported file has no background audio. Continue?'
+              : 'Warning: Your video is currently muted, so the exported video will have no sound. Are you sure you want to export without audio?'
+        }
+        confirmLabel={
+          muteConfirm === 'preview'
+            ? 'Yes, mute'
+            : muteConfirm === 'no-music'
+              ? 'Yes, mute video'
+              : 'Export without sound'
+        }
+        cancelLabel="Keep sound"
+        tone="danger"
+        onConfirm={() => {
+          const action = muteConfirm;
+          setMuteConfirm(null);
+          if (action === 'preview') {
+            setIsMuted(true);
+            setGroupAnnouncement('Video sound muted.');
+          } else if (action === 'no-music') {
+            handleUpdateSettings({ audioSelection: { kind: 'none' } });
+            setGroupAnnouncement('Music removed. Video will export without audio.');
+          } else if (action === 'export-mp4') {
+            void executeMp4Export(true);
+          } else if (action === 'export-webm') {
+            void executeWebmExport(true);
+          }
+        }}
+        onCancel={() => setMuteConfirm(null)}
       />
 
       {/* Confirmation for resetting */}

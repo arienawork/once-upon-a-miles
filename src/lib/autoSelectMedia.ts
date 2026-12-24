@@ -26,7 +26,7 @@ export interface AutoSelectionPlan {
 const DEFAULT_SUBSET_TARGET = 12;
 
 /**
- * Resolves GPS coordinates locally against Malaysia polygons + gazetteer.
+ * Resolves GPS coordinates locally against active map polygons (Malaysia or World) + catalog.
  */
 export function resolveGpsInMalaysia(
   gps: { latitude: number; longitude: number } | undefined,
@@ -35,6 +35,35 @@ export function resolveGpsInMalaysia(
 ): Location | null {
   if (!gps || !mapModel) return null;
   const feature = mapModel.findFeatureAtLonLat([gps.longitude, gps.latitude]);
+
+  if (mapModel.scope === 'world') {
+    if (feature) {
+      const targetName = feature.shapeName.toLowerCase();
+      const matchedCountry = catalog.find(
+        (d) =>
+          d.name.toLowerCase() === targetName ||
+          d.aliases.some((a) => a.toLowerCase() === targetName),
+      );
+      if (matchedCountry) {
+        return formatCatalogLocation(matchedCountry, false);
+      }
+    }
+    const nearest = findNearestCatalogCity(gps.latitude, gps.longitude, catalog, 240);
+    if (nearest) {
+      return formatCatalogLocation(nearest, false);
+    }
+    if (!feature) return null;
+    const formatted = `${gps.latitude.toFixed(4)}, ${gps.longitude.toFixed(4)}`;
+    return {
+      id: `coord:${gps.latitude.toFixed(5)},${gps.longitude.toFixed(5)}`,
+      label: `${feature.shapeName} (${formatted})`,
+      region: feature.shapeName,
+      latitude: gps.latitude,
+      longitude: gps.longitude,
+      source: 'coordinates',
+    };
+  }
+
   if (!feature) return null;
 
   const nearest = findNearestCatalogCity(gps.latitude, gps.longitude, catalog, 38);

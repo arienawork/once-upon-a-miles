@@ -3,6 +3,8 @@ import { describe, expect, it, vi } from 'vitest';
 import rawDestinationsJson from '../../../public/data/destinations.json?raw';
 import rawMalaysiaGeoJson from '../../../public/data/malaysia-adm1.geojson?raw';
 import rawSurroundingGeoJson from '../../../public/data/surrounding-sea.geojson?raw';
+import rawWorldCountriesGeoJson from '../../../public/data/world-countries.geojson?raw';
+import rawWorldDestinationsJson from '../../../public/data/world-destinations.json?raw';
 import type {
   CatalogDestination,
   JourneySettings,
@@ -20,7 +22,7 @@ import {
 import { countExplicitStarters, deriveGroups } from '../deriveGroups';
 import { findNearestCatalogCity, parseExifFromBuffer } from '../exifParser';
 import { disposeUnreferencedMedia, validateMediaFile } from '../imageProcessing';
-import { createMalaysiaMapModel } from '../mapProjection';
+import { createMalaysiaMapModel, createWorldMapModel } from '../mapProjection';
 import { renderFrame } from '../renderFrame';
 import {
   formatCatalogLocation,
@@ -37,6 +39,7 @@ import {
 import { getExportDimensions, sanitizeVideoFilename } from '../videoExport';
 
 const catalog = JSON.parse(rawDestinationsJson) as CatalogDestination[];
+const worldCatalog = JSON.parse(rawWorldDestinationsJson) as CatalogDestination[];
 const mysGeojson = JSON.parse(rawMalaysiaGeoJson) as FeatureCollection<
   Geometry,
   Record<string, unknown>
@@ -45,8 +48,14 @@ const surrGeojson = JSON.parse(rawSurroundingGeoJson) as FeatureCollection<
   Geometry,
   Record<string, unknown>
 >;
+const worldGeojson = JSON.parse(rawWorldCountriesGeoJson) as FeatureCollection<
+  Geometry,
+  Record<string, unknown>
+>;
 const mapModel = createMalaysiaMapModel(mysGeojson, surrGeojson);
+const worldMapModel = createWorldMapModel(worldGeojson);
 const catalogById = Object.fromEntries(catalog.map((d) => [d.id, d]));
+const worldCatalogById = Object.fromEntries(worldCatalog.map((d) => [d.id, d]));
 
 function loc(id: string): Location {
   return formatCatalogLocation(catalogById[id], false);
@@ -56,7 +65,14 @@ function makeMedia(
   id: string,
   explicitLocationText = '',
   resolvedLocation: Location | null = null,
-  opts?: { kind?: 'image' | 'video'; duration?: number; locationError?: string | null },
+  opts?: {
+    kind?: 'image' | 'video';
+    duration?: number;
+    locationError?: string | null;
+    width?: number;
+    height?: number;
+    note?: string;
+  },
 ): MediaItem {
   return {
     id,
@@ -64,14 +80,15 @@ function makeMedia(
     image: { close: vi.fn() } as unknown as ImageBitmap,
     videoElement: null,
     objectUrl: opts?.kind === 'video' ? `blob:vid-${id}` : null,
-    width: 1200,
-    height: 900,
+    width: opts?.width ?? 1200,
+    height: opts?.height ?? 900,
     previewUrl: `blob:thumb-${id}`,
     fileName: `${id}.${opts?.kind === 'video' ? 'mp4' : 'jpg'}`,
     duration: opts?.duration ?? 0,
     explicitLocationText,
     resolvedLocation,
     locationError: opts?.locationError ?? null,
+    note: opts?.note,
   };
 }
 
@@ -521,5 +538,93 @@ describe('timeline, motion modes, pace, audio & renderer (Tests 6, 7, 8, 9, 10, 
     disposeUnreferencedMedia([m1, m2], [m1]);
     expect(close1).not.toHaveBeenCalled();
     expect(close2).toHaveBeenCalledTimes(1);
+  });
+
+  it('supports Worldwide country mode and preserves landscape, portrait, and square image proportions', () => {
+    expect(worldMapModel.scope).toBe('world');
+    expect(worldMapModel.features.length).toBeGreaterThanOrEqual(170);
+    expect(worldCatalog.length).toBeGreaterThanOrEqual(200);
+
+    // Country name resolution & aliases in worldwide mode
+    expect(resolveCommittedLocation('Japan', worldCatalog, worldMapModel, 'world').location?.label).toBe('Japan');
+    expect(resolveCommittedLocation('UK', worldCatalog, worldMapModel, 'world').location?.label).toBe('United Kingdom');
+    expect(resolveCommittedLocation('Singapore', worldCatalog, worldMapModel, 'world').location?.label).toBe('Singapore');
+    expect(searchCatalogSuggestions(worldCatalog, 'Mal', 10, 'world').some((s) => s.displayLabel === 'Malaysia')).toBe(true);
+
+    // Landscape, Portrait, and Square photos across 3 countries
+    const landscapeItem = makeMedia(
+      'w1',
+      'Malaysia',
+      formatCatalogLocation(worldCatalogById['country-malaysia'], false),
+      { width: 1600, height: 900, note: 'Road trip · 14 Mar' },
+    );
+    const portraitItem = makeMedia(
+      'w2',
+      'Japan',
+      formatCatalogLocation(worldCatalogById['country-japan'], false),
+      { width: 900, height: 1600 },
+    );
+    const squareItem = makeMedia(
+      'w3',
+      'France',
+      formatCatalogLocation(worldCatalogById['country-france'], false),
+      { width: 1080, height: 1080 },
+    );
+
+    const derived = deriveGroups([landscapeItem, portraitItem, squareItem]);
+    expect(derived.playable).toBe(true);
+    const byId = Object.fromEntries([landscapeItem, portraitItem, squareItem].map((i) => [i.id, i]));
+    const pts = derived.groups.map((g) => worldMapModel.project([g.longitude, g.latitude]));
+    const legs = buildRouteLegs(pts);
+    const tl = buildTimeline(derived.groups, legs, byId, { pace: 0.24, hasOpeningPhoto: false });
+    const ctx = createMockCanvasContext();
+    const vp = getExportDimensions('4:3');
+
+    // Render reveal for w1 (with short note) and outro finale
+    const revealSeg = tl.segments.find((s) => s.phase === 'media_reveal' && s.mediaId === 'w1')!;
+    const revealSample = evaluateTimeline(tl, revealSeg.start + revealSeg.duration * 0.5, 'smooth');
+    renderFrame({
+      ctx,
+      viewport: vp,
+      mapModel: worldMapModel,
+      settings: makeSettings({ openingPhoto: null }),
+      groups: derived.groups,
+      mediaById: byId,
+      groupPoints: pts,
+      legs,
+      timelineSample: revealSample,
+      reducedMotion: false,
+    });
+
+    const outroSample = evaluateTimeline(tl, tl.totalDuration, 'smooth');
+    renderFrame({
+      ctx,
+      viewport: vp,
+      mapModel: worldMapModel,
+      settings: makeSettings({ openingPhoto: null }),
+      groups: derived.groups,
+      mediaById: byId,
+      groupPoints: pts,
+      legs,
+      timelineSample: outroSample,
+      reducedMotion: true,
+    });
+
+    const fillTextMock = ctx.fillText as unknown as ReturnType<typeof vi.fn>;
+    expect(
+      fillTextMock.mock.calls.some((args) => args[0] === 'Sum up of my 2026 Around the World'),
+    ).toBe(true);
+    expect(
+      fillTextMock.mock.calls.some((args) => args[0] === 'Road trip · 14 Mar'),
+    ).toBe(true);
+
+    // Confirm drawImage was called with landscape (w > h), portrait (h > w), and square (w ≈ h) dimensions
+    const drawImageMock = ctx.drawImage as unknown as ReturnType<typeof vi.fn>;
+    const drawnDims = drawImageMock.mock.calls
+      .filter((args) => args.length === 5)
+      .map((args) => ({ w: Number(args[3]), h: Number(args[4]) }));
+    expect(drawnDims.some((d) => d.w > d.h * 1.4)).toBe(true);
+    expect(drawnDims.some((d) => d.h > d.w * 1.4)).toBe(true);
+    expect(drawnDims.some((d) => Math.abs(d.w - d.h) < 1)).toBe(true);
   });
 });

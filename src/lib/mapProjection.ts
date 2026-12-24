@@ -1,5 +1,14 @@
-import { geoArea, geoBounds, geoContains, geoMercator, geoPath, type GeoProjection } from 'd3-geo';
+import {
+  geoArea,
+  geoBounds,
+  geoContains,
+  geoMercator,
+  geoNaturalEarth1,
+  geoPath,
+  type GeoProjection,
+} from 'd3-geo';
 import type { Feature, FeatureCollection, Geometry, Position } from 'geojson';
+import type { MapScope } from '../types/trip';
 
 export const WORLD_WIDTH = 1600;
 export const WORLD_HEIGHT = 1200;
@@ -66,6 +75,7 @@ export interface CompiledMapFeature {
 }
 
 export interface MalaysiaMapModel {
+  scope: MapScope;
   geojson: FeatureCollection<Geometry, Record<string, unknown>>;
   projection: GeoProjection;
   bounds: WorldBounds;
@@ -76,9 +86,11 @@ export interface MalaysiaMapModel {
   hitTestOrder: CompiledMapFeature[];
   project: (lonLat: [number, number]) => [number, number];
   invert: (worldXY: [number, number]) => [number, number] | null;
-  /** Boundary-inclusive point-in-polygon check strictly within Malaysia's 16 ADM1 units */
+  /** Boundary-inclusive point-in-polygon check within active map polygons */
   findFeatureAtLonLat: (lonLat: [number, number]) => CompiledMapFeature | null;
 }
+
+export type TravelMapModel = MalaysiaMapModel;
 
 /**
  * Documented coastal tolerance (~1.1 km) to forgive simplified GeoJSON coastlines
@@ -106,16 +118,21 @@ function pointNearBounds(
   );
 }
 
-export function createMalaysiaMapModel(
+function buildMapModelInternal(
+  scope: MapScope,
   rawGeojson: FeatureCollection<Geometry, Record<string, unknown>>,
   rawSurrounding?: FeatureCollection<Geometry, Record<string, unknown>> | null,
 ): MalaysiaMapModel {
   const geojson = normalizeCollectionForD3(rawGeojson);
 
-  const projection = geoMercator().fitExtent(
+  const baseProjection = scope === 'world' ? geoNaturalEarth1() : geoMercator();
+  const padX = scope === 'world' ? 40 : WORLD_PAD_X;
+  const padY = scope === 'world' ? 68 : WORLD_PAD_Y;
+
+  const projection = baseProjection.fitExtent(
     [
-      [WORLD_PAD_X, WORLD_PAD_Y],
-      [WORLD_WIDTH - WORLD_PAD_X, WORLD_HEIGHT - WORLD_PAD_Y],
+      [padX, padY],
+      [WORLD_WIDTH - padX, WORLD_HEIGHT - padY],
     ],
     geojson,
   );
@@ -139,7 +156,7 @@ export function createMalaysiaMapModel(
   const features: CompiledMapFeature[] = geojson.features.map((feature, idx) => {
     const props = feature.properties ?? {};
     const shapeName = String(props.shapeName ?? props.name ?? `Region ${idx + 1}`);
-    const shapeISO = String(props.shapeISO ?? props.shapeID ?? `MYS-${idx}`);
+    const shapeISO = String(props.shapeISO ?? props.shapeID ?? `${scope.toUpperCase()}-${idx}`);
     const svgPath = pathGenerator(feature) ?? '';
     const path2D = supportsPath2D && svgPath ? new Path2D(svgPath) : null;
     const [[fx0, fy0], [fx1, fy1]] = pathGenerator.bounds(feature);
@@ -207,6 +224,7 @@ export function createMalaysiaMapModel(
   };
 
   return {
+    scope,
     geojson,
     projection,
     bounds,
@@ -217,4 +235,17 @@ export function createMalaysiaMapModel(
     invert,
     findFeatureAtLonLat,
   };
+}
+
+export function createMalaysiaMapModel(
+  rawGeojson: FeatureCollection<Geometry, Record<string, unknown>>,
+  rawSurrounding?: FeatureCollection<Geometry, Record<string, unknown>> | null,
+): MalaysiaMapModel {
+  return buildMapModelInternal('malaysia', rawGeojson, rawSurrounding);
+}
+
+export function createWorldMapModel(
+  rawGeojson: FeatureCollection<Geometry, Record<string, unknown>>,
+): MalaysiaMapModel {
+  return buildMapModelInternal('world', rawGeojson, null);
 }

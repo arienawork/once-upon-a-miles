@@ -48,7 +48,7 @@ export function InstructionsModal({ open, onClose }: InstructionsModalProps) {
               Field Guide &amp; Instructions
             </h2>
             <span className="hidden rounded-full bg-[#F2A2D4] px-2.5 py-0.5 text-[10px] font-extrabold text-[#2E2360] sm:inline-block">
-              MALAYSIA · 100% LOCAL
+              MALAYSIA &amp; WORLDWIDE · 100% LOCAL
             </span>
           </div>
           <button
@@ -77,8 +77,8 @@ export function InstructionsModal({ open, onClose }: InstructionsModalProps) {
                 Add your photos &amp; videos
               </p>
               <p className="mt-1 text-[11.5px] leading-relaxed text-[#574E7D]">
-                Add up to 25 JPG, PNG, WebP, MP4, or WebM files from your device. Malaysian GPS
-                EXIF tags auto-fill districts locally.
+                Add as many JPG, PNG, WebP, MP4, or WebM files as you want (up to 20 max). GPS
+                EXIF tags auto-fill locations locally.
               </p>
             </li>
 
@@ -91,9 +91,10 @@ export function InstructionsModal({ open, onClose }: InstructionsModalProps) {
               </div>
               <p className="mt-2 text-sm font-extrabold text-[#4A3B8F]">Blank = same stop</p>
               <p className="mt-1 text-[11.5px] leading-relaxed text-[#574E7D]">
-                Type any Malaysian district, city, state, alias (<code>KL</code>,{' '}
-                <code>Penang</code>, <code>KK</code>), or <code>lat, lon</code> under each new stop.
-                Leave follow-up fields blank (or pick the same place) to stay at that stop.
+                In <strong>Malaysia</strong> mode, type any state, district, or alias (<code>KL</code>,{' '}
+                <code>Penang</code>, <code>KK</code>). In <strong>Worldwide</strong> mode, type any
+                country name (<code>Japan</code>, <code>France</code>, <code>South Korea</code>).
+                Leave follow-up fields blank (or repeat the same place) to stay at that stop.
               </p>
             </li>
 
@@ -108,8 +109,8 @@ export function InstructionsModal({ open, onClose }: InstructionsModalProps) {
                 Reorder, style &amp; audio
               </p>
               <p className="mt-1 text-[11.5px] leading-relaxed text-[#574E7D]">
-                Drag or use ← / → arrows (with Undo). Pick traveller, smooth or stop-motion,
-                colours, titles, <code>4:3</code> / <code>9:16</code> format, pace &amp; music.
+                Drag or use ← / → arrows (with Undo). Add optional short notes (trip, date, or
+                memory) under each photo, and pick traveller, motion, colours, format &amp; music.
               </p>
             </li>
 
@@ -186,9 +187,10 @@ export function InstructionsModal({ open, onClose }: InstructionsModalProps) {
               Districts, Coordinates &amp; Privacy
             </h3>
             <p>
-              <strong className="text-[#2E2360]">Malaysia Coverage:</strong> All 13 states, 3
-              federal territories, and every official district across Peninsular Malaysia, Sabah,
-              and Sarawak. Type a state name to browse all its districts.
+              <strong className="text-[#2E2360]">Map Modes:</strong> Choose{' '}
+              <strong>Malaysia</strong> for all 13 states, 3 federal territories, and every official
+              district, or choose <strong>Worldwide</strong> to plot routes across 200+ countries by
+              country name.
             </p>
             <p>
               <strong className="text-[#2E2360]">Manual Coordinates:</strong> Enter decimal{' '}

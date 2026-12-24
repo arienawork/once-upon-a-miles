@@ -4,15 +4,15 @@ import {
   searchCatalogSuggestions,
   type LocationSuggestion,
 } from '../lib/resolveLocation';
-import type { CatalogDestination, Location } from '../types/trip';
+import type { CatalogDestination, Location, MapScope } from '../types/trip';
 
 interface LocationInputProps {
   photoIndex: number;
   value: string;
-  inheritedLabel: string | null;
   isFirstPhoto: boolean;
   hasError: boolean;
   catalog: CatalogDestination[];
+  mapScope: MapScope;
   /** Commit typed text (Enter or blur) */
   onCommitText: (rawText: string) => void;
   /** Commit an explicitly picked suggestion */
@@ -22,10 +22,10 @@ interface LocationInputProps {
 export function LocationInput({
   photoIndex,
   value,
-  inheritedLabel,
   isFirstPhoto,
   hasError,
   catalog,
+  mapScope,
   onCommitText,
   onSelectLocation,
 }: LocationInputProps) {
@@ -43,10 +43,10 @@ export function LocationInput({
 
   const suggestions = useMemo(() => {
     const trimmed = draft.trim();
-    // Don't show district/city suggestions when user is typing decimal coordinates
+    // Don't show suggestions when user is typing decimal coordinates
     if (/^[+-]?\d+(\.\d*)?\s*,/.test(trimmed)) return [];
-    return searchCatalogSuggestions(catalog, trimmed, 24);
-  }, [catalog, draft]);
+    return searchCatalogSuggestions(catalog, trimmed, 24, mapScope);
+  }, [catalog, draft, mapScope]);
 
   useEffect(() => {
     setHighlightedIdx(draft.trim() ? 0 : -1);
@@ -105,12 +105,14 @@ export function LocationInput({
     }
   };
 
-  const shortInherited = inheritedLabel ? inheritedLabel.split(',')[0].trim() : null;
-  const placeholder = isFirstPhoto
-    ? 'District, city, or lat, lon'
-    : shortInherited
-      ? `Same as ${shortInherited}`
-      : 'District or blank';
+  const placeholder =
+    mapScope === 'world'
+      ? isFirstPhoto
+        ? 'Country name (e.g. Japan)'
+        : 'Country name'
+      : isFirstPhoto
+        ? 'District, city, or lat, lon'
+        : 'District or city';
 
   return (
     <div ref={containerRef} className="relative">
@@ -133,7 +135,7 @@ export function LocationInput({
         aria-autocomplete="list"
         autoComplete="off"
         spellCheck={false}
-        className={`w-full rounded-lg border-2 bg-white px-2.5 py-1 text-[11px] font-semibold text-[#2E2360] transition placeholder:text-[#8E86AE] focus:border-[#4A3B8F] focus:bg-[#E6F5FC]/45 focus:outline-none ${
+        className={`w-full rounded-lg border-2 bg-white px-2.5 py-1.5 text-xs font-semibold text-[#2E2360] transition placeholder:text-[#8E86AE] focus:border-[#4A3B8F] focus:bg-[#E6F5FC]/45 focus:outline-none sm:py-1 sm:text-[11px] ${
           hasError ? 'border-[#C62828] bg-[#FCE6F4]/50' : 'border-[#4A3B8F]/50'
         }`}
       />
@@ -142,7 +144,11 @@ export function LocationInput({
         <ul
           id={listboxId}
           role="listbox"
-          aria-label={`Malaysian district and city suggestions for photo ${photoIndex + 1}`}
+          aria-label={
+            mapScope === 'world'
+              ? `Country suggestions for photo ${photoIndex + 1}`
+              : `Malaysian district and city suggestions for photo ${photoIndex + 1}`
+          }
           className="map-scroll absolute left-0 right-0 z-30 mt-1 max-h-56 overflow-y-auto rounded-xl border-2 border-[#4A3B8F] bg-white py-1 shadow-[4px_4px_0_rgba(74,59,143,0.18)]"
         >
           {suggestions.map((item, idx) => {

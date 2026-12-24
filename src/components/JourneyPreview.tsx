@@ -483,8 +483,10 @@ export function JourneyPreview({
             role="img"
             aria-label={
               playable
-                ? `Malaysia travel map preview showing ${groups.length} stops in ${settings.aspectRatio} format`
-                : 'Map of Malaysia showing Peninsular Malaysia, Sabah, and Sarawak'
+                ? `${mapModel.scope === 'world' ? 'World' : 'Malaysia'} travel map preview showing ${groups.length} stops in ${settings.aspectRatio} format`
+                : mapModel.scope === 'world'
+                  ? 'World map showing countries around the globe'
+                  : 'Map of Malaysia showing Peninsular Malaysia, Sabah, and Sarawak'
             }
             className="block h-full w-full"
           />

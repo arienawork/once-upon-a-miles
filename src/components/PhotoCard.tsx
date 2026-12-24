@@ -3,6 +3,7 @@ import { ArrowLeft, ArrowRight, Film, RefreshCw, X } from 'lucide-react';
 import type {
   CatalogDestination,
   Location,
+  MapScope,
   MediaAssignment,
   MediaItem,
 } from '../types/trip';
@@ -14,9 +15,11 @@ interface PhotoCardProps {
   total: number;
   assignment: MediaAssignment | undefined;
   catalog: CatalogDestination[];
+  mapScope: MapScope;
   isDragTarget: boolean;
   onCommitLocationText: (mediaId: string, rawText: string) => void;
   onSelectLocation: (mediaId: string, location: Location, inputText: string) => void;
+  onUpdateNote: (mediaId: string, note: string) => void;
   onReplaceMedia: (mediaId: string, file: File) => void;
   onDeleteMedia: (mediaId: string) => void;
   onMovePrev: () => void;
@@ -28,15 +31,25 @@ interface PhotoCardProps {
   onDragEnd: () => void;
 }
 
+const NOTE_HINTS = [
+  'Short note: e.g. Road trip · 14 Mar',
+  'Short note: e.g. Sunset view · Apr 2026',
+  'Short note: e.g. Best local food!',
+  'Short note: e.g. Weekend getaway · Aug',
+  'Short note: e.g. Unforgettable view ✈',
+];
+
 export function PhotoCard({
   item,
   index,
   total,
   assignment,
   catalog,
+  mapScope,
   isDragTarget,
   onCommitLocationText,
   onSelectLocation,
+  onUpdateNote,
   onReplaceMedia,
   onDeleteMedia,
   onMovePrev,
@@ -76,8 +89,8 @@ export function PhotoCard({
         isDragTarget ? 'ring-2 ring-[#F2A2D4]' : ''
       }`}
     >
-      {/* Sky-Blue Cutout Sticker Thumbnail */}
-      <div className="relative aspect-[4/3] w-full overflow-hidden rounded-lg border-[2.5px] border-[#6EC3E8] bg-[#E6F5FC]">
+      {/* Sky-Blue Cutout Sticker Thumbnail preserving exact landscape / portrait / square ratio */}
+      <div className="relative flex aspect-[4/3] w-full items-center justify-center overflow-hidden rounded-lg border-[2.5px] border-[#6EC3E8] bg-[#F4F1EA] p-1">
         <img
           src={item.previewUrl}
           alt={
@@ -86,7 +99,7 @@ export function PhotoCard({
               : `Item ${index + 1}`
           }
           draggable={false}
-          className="h-full w-full object-cover"
+          className="max-h-full max-w-full rounded-[4px] object-contain shadow-sm"
         />
 
         {/* Top-left pin badges */}
@@ -134,18 +147,18 @@ export function PhotoCard({
             onClick={() => replaceInputRef.current?.click()}
             title="Replace media (keeps location)"
             aria-label={`Replace media ${index + 1}`}
-            className="flex h-6 w-6 items-center justify-center rounded-full border border-[#4A3B8F] bg-white/95 text-[#4A3B8F] transition hover:bg-[#4A3B8F] hover:text-white"
+            className="flex h-7 w-7 items-center justify-center rounded-full border border-[#4A3B8F] bg-white/95 text-[#4A3B8F] transition hover:bg-[#4A3B8F] hover:text-white sm:h-6 sm:w-6"
           >
-            <RefreshCw className="h-3 w-3" aria-hidden="true" />
+            <RefreshCw className="h-3.5 w-3.5 sm:h-3 sm:w-3" aria-hidden="true" />
           </button>
           <button
             type="button"
             onClick={() => onDeleteMedia(item.id)}
             title="Remove media"
             aria-label={`Remove media ${index + 1}`}
-            className="flex h-6 w-6 items-center justify-center rounded-full border border-[#4A3B8F] bg-white/95 text-[#4A3B8F] transition hover:bg-[#F2A2D4] hover:text-[#2E2360]"
+            className="flex h-7 w-7 items-center justify-center rounded-full border border-[#4A3B8F] bg-white/95 text-[#4A3B8F] transition hover:bg-[#F2A2D4] hover:text-[#2E2360] sm:h-6 sm:w-6"
           >
-            <X className="h-3 w-3" aria-hidden="true" />
+            <X className="h-3.5 w-3.5 sm:h-3 sm:w-3" aria-hidden="true" />
           </button>
         </div>
 
@@ -157,9 +170,9 @@ export function PhotoCard({
             disabled={index === 0}
             title="Move earlier"
             aria-label={`Move item ${index + 1} earlier`}
-            className="flex h-6 w-6 items-center justify-center rounded-full border border-[#4A3B8F] bg-white/95 text-[#4A3B8F] transition hover:bg-[#4A3B8F] hover:text-white disabled:cursor-not-allowed disabled:opacity-35"
+            className="flex h-7 w-7 items-center justify-center rounded-full border border-[#4A3B8F] bg-white/95 text-[#4A3B8F] transition hover:bg-[#4A3B8F] hover:text-white disabled:cursor-not-allowed disabled:opacity-35 sm:h-6 sm:w-6"
           >
-            <ArrowLeft className="h-3 w-3" aria-hidden="true" />
+            <ArrowLeft className="h-3.5 w-3.5 sm:h-3 sm:w-3" aria-hidden="true" />
           </button>
           <button
             type="button"
@@ -167,9 +180,9 @@ export function PhotoCard({
             disabled={index === total - 1}
             title="Move later"
             aria-label={`Move item ${index + 1} later`}
-            className="flex h-6 w-6 items-center justify-center rounded-full border border-[#4A3B8F] bg-white/95 text-[#4A3B8F] transition hover:bg-[#4A3B8F] hover:text-white disabled:cursor-not-allowed disabled:opacity-35"
+            className="flex h-7 w-7 items-center justify-center rounded-full border border-[#4A3B8F] bg-white/95 text-[#4A3B8F] transition hover:bg-[#4A3B8F] hover:text-white disabled:cursor-not-allowed disabled:opacity-35 sm:h-6 sm:w-6"
           >
-            <ArrowRight className="h-3 w-3" aria-hidden="true" />
+            <ArrowRight className="h-3.5 w-3.5 sm:h-3 sm:w-3" aria-hidden="true" />
           </button>
         </div>
       </div>
@@ -179,16 +192,29 @@ export function PhotoCard({
         <LocationInput
           photoIndex={index}
           value={item.explicitLocationText}
-          inheritedLabel={inheritedLabel}
           isFirstPhoto={index === 0}
           hasError={hasError}
           catalog={catalog}
+          mapScope={mapScope}
           onCommitText={(raw) => onCommitLocationText(item.id, raw)}
           onSelectLocation={(loc, text) => onSelectLocation(item.id, loc, text)}
         />
       </div>
 
-      {/* Inline Status / Error / Representative City / Inherited Hint */}
+      {/* Optional Short Travel / Date Note */}
+      <div className="mt-1">
+        <input
+          type="text"
+          maxLength={60}
+          value={item.note ?? ''}
+          onChange={(e) => onUpdateNote(item.id, e.target.value)}
+          placeholder={NOTE_HINTS[index % NOTE_HINTS.length]}
+          aria-label={`Short note for photo ${index + 1}`}
+          className="w-full rounded-lg border border-dashed border-[#4A3B8F]/40 bg-white/85 px-2.5 py-1.5 text-xs font-medium text-[#2E2360] transition placeholder:text-[#8E86AE] focus:border-solid focus:border-[#4A3B8F] focus:bg-[#FCE6F4]/35 focus:outline-none sm:px-2 sm:py-1 sm:text-[10.5px]"
+        />
+      </div>
+
+      {/* Inline Status / Error / Representative City / Same-Location Hint (only when explicitly chosen!) */}
       <div className="mt-1 min-h-[15px] px-0.5 text-[10.5px] leading-tight">
         {hasError ? (
           <p role="alert" className="font-semibold text-[#C62828]">
@@ -201,7 +227,7 @@ export function PhotoCard({
           >
             Rep. city for {assignment.resolvedLocation.region}
           </p>
-        ) : isInherited && inheritedLabel ? (
+        ) : item.explicitLocationText.trim() !== '' && isInherited && inheritedLabel ? (
           <p className="truncate text-[#6C638F]" title={`Same as ${inheritedLabel}`}>
             Same as {inheritedLabel.split(',')[0]}
           </p>

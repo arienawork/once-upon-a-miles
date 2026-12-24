@@ -1,13 +1,15 @@
 import type { MalaysiaMapModel } from './mapProjection';
-import type { CatalogDestination, Location } from '../types/trip';
+import type { CatalogDestination, Location, MapScope } from '../types/trip';
 
 export const MIN_GROUPS = 2;
-export const MAX_GROUPS = 25;
-export const MAX_PHOTOS = 25;
+export const MAX_GROUPS = 20;
+export const MAX_PHOTOS = 20;
 export const MAX_PHOTO_BYTES = 10 * 1024 * 1024; // 10 MB
 
 export const MAP_ATTRIBUTION =
   'Map: geoBoundaries MYS-ADM1 (ODbL) · Natural Earth';
+
+export const WORLD_MAP_ATTRIBUTION = 'Map: Natural Earth (Public Domain)';
 
 export const LAND_COLOR_PRESETS = [
   { label: 'Map Pink', value: '#F2A2D4' },
@@ -82,9 +84,18 @@ export function searchCatalogSuggestions(
   catalog: CatalogDestination[],
   rawQuery: string,
   limit = 24,
+  scope: MapScope = 'malaysia',
 ): LocationSuggestion[] {
   const query = rawQuery.trim().toLowerCase();
   if (!query) {
+    if (scope === 'world') {
+      return catalog.slice(0, limit).map((d) => ({
+        destination: d,
+        displayLabel: d.name,
+        subtitle: 'Country',
+        matchedViaState: false,
+      }));
+    }
     return catalog
       .filter((d) => d.isDefaultForRegion)
       .slice(0, limit)
@@ -118,7 +129,6 @@ export function searchCatalogSuggestions(
       score = 122;
       matchedViaState = dest.region !== dest.name;
     } else if (regionL === query) {
-      // Exact state match -> surface ALL districts in this state!
       score = 116;
     } else if (exactAlias) {
       score = 114 + (dest.isDefaultForRegion ? 4 : 0);
@@ -142,19 +152,23 @@ export function searchCatalogSuggestions(
 
     if (score > 0) {
       const displayLabel =
-        dest.region === dest.name ? dest.name : `${dest.name}, ${dest.region}`;
+        scope === 'world' || dest.region === dest.name ? dest.name : `${dest.name}, ${dest.region}`;
       const matchedAlias =
         !nameL.includes(query) && !regionL.includes(query)
           ? dest.aliases.find((a) => a.toLowerCase().includes(query))
           : undefined;
       const subtitle =
-        matchedViaState && dest.isDefaultForRegion
-          ? `Representative city for ${dest.region}`
-          : dest.region === dest.name
-            ? 'Federal Territory, Malaysia'
-            : matchedAlias
-              ? `Includes ${matchedAlias} · ${dest.region}`
-              : `District in ${dest.region}`;
+        scope === 'world'
+          ? matchedAlias
+            ? `Country · also known as ${matchedAlias}`
+            : 'Country'
+          : matchedViaState && dest.isDefaultForRegion
+            ? `Representative city for ${dest.region}`
+            : dest.region === dest.name
+              ? 'Federal Territory, Malaysia'
+              : matchedAlias
+                ? `Includes ${matchedAlias} · ${dest.region}`
+                : `District in ${dest.region}`;
       scored.push({
         item: { destination: dest, displayLabel, subtitle, matchedViaState },
         score,
@@ -163,7 +177,8 @@ export function searchCatalogSuggestions(
   }
 
   // If user typed a state name (e.g. Sarawak has 40+ districts), ensure all districts in that state can be shown
-  const effectiveLimit = Math.max(limit, scored.filter((s) => s.score >= 84).length);
+  const effectiveLimit =
+    scope === 'malaysia' ? Math.max(limit, scored.filter((s) => s.score >= 84).length) : limit;
 
   return scored
     .sort((a, b) => b.score - a.score || a.item.displayLabel.localeCompare(b.item.displayLabel))
@@ -177,7 +192,9 @@ const STRICT_COORD_PAIR_RE = /^\s*([+-]?(?:\d+\.?\d*|\.\d+))\s*,\s*([+-]?(?:\d+\
 export function tryParseManualCoordinates(
   rawInput: string,
   mapModel: MalaysiaMapModel | null,
+  scope?: MapScope,
 ): LocationResolutionResult | null {
+  const effectiveScope: MapScope = scope ?? mapModel?.scope ?? 'malaysia';
   const trimmed = rawInput.trim();
   const hasComma = trimmed.includes(',');
   const looksNumericPair = COORD_LOOKALIKE_RE.test(trimmed);
@@ -218,12 +235,30 @@ export function tryParseManualCoordinates(
     return {
       status: 'invalid',
       location: null,
-      error: 'Malaysia map boundaries are still loading.',
+      error: 'Map boundaries are still loading.',
     };
   }
 
   const matchedFeature = mapModel.findFeatureAtLonLat([lon, lat]);
+  const formattedCoords = `${lat.toFixed(4)}, ${lon.toFixed(4)}`;
+
   if (!matchedFeature) {
+    if (effectiveScope === 'world') {
+      return {
+        status: 'resolved',
+        location: {
+          id: `coord:${lat.toFixed(5)},${lon.toFixed(5)}`,
+          label: formattedCoords,
+          region: 'World',
+          latitude: lat,
+          longitude: lon,
+          source: 'coordinates',
+        },
+        error: null,
+        normalizedInput: formattedCoords,
+      };
+    }
+
     const swappedWouldHit =
       lon >= -90 && lon <= 90 && lat >= -180 && lat <= 180
         ? mapModel.findFeatureAtLonLat([lat, lon])
@@ -245,7 +280,6 @@ export function tryParseManualCoordinates(
     };
   }
 
-  const formattedCoords = `${lat.toFixed(4)}, ${lon.toFixed(4)}`;
   const regionName = matchedFeature.shapeName;
 
   return {
@@ -267,13 +301,15 @@ export function resolveCommittedLocation(
   rawInput: string,
   catalog: CatalogDestination[],
   mapModel: MalaysiaMapModel | null,
+  scope?: MapScope,
 ): LocationResolutionResult {
+  const effectiveScope: MapScope = scope ?? mapModel?.scope ?? 'malaysia';
   const trimmed = rawInput.trim();
   if (!trimmed) {
     return { status: 'empty', location: null, error: null };
   }
 
-  const coordAttempt = tryParseManualCoordinates(trimmed, mapModel);
+  const coordAttempt = tryParseManualCoordinates(trimmed, mapModel, effectiveScope);
   if (coordAttempt) {
     return coordAttempt;
   }
@@ -316,6 +352,7 @@ export function resolveCommittedLocation(
   if (exactAliasMatches.length === 1) {
     const dest = exactAliasMatches[0];
     const matchedViaState =
+      effectiveScope === 'malaysia' &&
       dest.isDefaultForRegion === true &&
       dest.region !== dest.name &&
       dest.name.toLowerCase() !== normalized;
@@ -331,6 +368,9 @@ export function resolveCommittedLocation(
   return {
     status: 'invalid',
     location: null,
-    error: 'Location not found in Malaysia. Pick a district/city or enter latitude, longitude.',
+    error:
+      effectiveScope === 'world'
+        ? 'Country not found. Pick a country from the list or enter latitude, longitude.'
+        : 'Location not found in Malaysia. Pick a district/city or enter latitude, longitude.',
   };
 }

@@ -143,7 +143,7 @@ export function deriveGroups(items: MediaItem[]): DerivedTripState {
 
   let blockingReason: string | null = null;
   if (items.length === 0) {
-    blockingReason = 'Add photos or videos and assign at least 2 Malaysian destinations.';
+    blockingReason = 'Add photos or videos and assign at least 2 destinations.';
   } else if (items.length > MAX_PHOTOS) {
     blockingReason = `Maximum of ${MAX_PHOTOS} media items allowed.`;
   } else if (errors.length > 0) {

@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react';
 import {
   Check,
   Download,
-  ExternalLink,
   ImagePlus,
   Loader2,
   Music,
@@ -46,6 +45,7 @@ interface SettingsPanelProps {
   exportError: string | null;
   isExporting: boolean;
   onUpdateSettings: (patch: Partial<JourneySettings>) => void;
+  onRequestNoMusic: () => void;
   onUploadSelfie: (file: File) => void;
   onUploadOpeningPhoto: (file: File) => void;
   onRemoveOpeningPhoto: () => void;
@@ -90,7 +90,7 @@ function ColorRow({
               title={`${label}: ${p.label}`}
               aria-label={`${label}: ${p.label}`}
               aria-pressed={active}
-              className={`h-5 w-5 rounded-full border-2 border-[#4A3B8F] transition ${
+              className={`h-6 w-6 rounded-full border-2 border-[#4A3B8F] transition sm:h-5 sm:w-5 ${
                 active ? 'scale-115 ring-2 ring-[#F2A2D4] ring-offset-1' : 'hover:scale-105'
               }`}
               style={{ backgroundColor: p.value }}
@@ -99,7 +99,7 @@ function ColorRow({
         })}
         <label
           title={`Custom ${label.toLowerCase()}`}
-          className="relative inline-flex h-5 w-5 cursor-pointer items-center justify-center overflow-hidden rounded-full border-2 border-dashed border-[#4A3B8F] bg-white text-[10px] font-bold text-[#4A3B8F]"
+          className="relative inline-flex h-6 w-6 cursor-pointer items-center justify-center overflow-hidden rounded-full border-2 border-dashed border-[#4A3B8F] bg-white text-[10px] font-bold text-[#4A3B8F] sm:h-5 sm:w-5"
         >
           <span>+</span>
           <input
@@ -124,6 +124,7 @@ export function SettingsPanel({
   exportError,
   isExporting,
   onUpdateSettings,
+  onRequestNoMusic,
   onUploadSelfie,
   onUploadOpeningPhoto,
   onRemoveOpeningPhoto,
@@ -452,7 +453,7 @@ export function SettingsPanel({
       {/* 6. Titles */}
       <section aria-label="Titles" className="space-y-2">
         <SectionHeading num="6" title="Map Titles" />
-        <div className="grid grid-cols-2 gap-2">
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
           <div>
             <label htmlFor="left-title-input" className="block text-[11px] font-bold text-[#6C638F]">
               Left title
@@ -600,20 +601,6 @@ export function SettingsPanel({
                 </div>
 
                 <div className="flex shrink-0 items-center gap-1">
-                  {track.socialUrl && (
-                    <a
-                      href={track.socialUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      title={track.socialLabel || 'Artist link'}
-                      aria-label={`${track.title} social link`}
-                      className={`inline-flex h-7 w-7 items-center justify-center ${
-                        isSelected ? 'text-[#F2A2D4] hover:text-white' : 'text-[#6C638F] hover:text-[#4A3B8F]'
-                      }`}
-                    >
-                      <ExternalLink className="h-3 w-3" aria-hidden="true" />
-                    </a>
-                  )}
                   <button
                     type="button"
                     onClick={() => {
@@ -643,7 +630,7 @@ export function SettingsPanel({
               aria-pressed={settings.audioSelection.kind === 'none'}
               onClick={() => {
                 stopTrackCardPreview();
-                onUpdateSettings({ audioSelection: { kind: 'none' } });
+                onRequestNoMusic();
               }}
               className={`inline-flex min-h-[36px] items-center justify-center gap-1.5 rounded-full border-2 border-[#4A3B8F] px-2.5 py-1 text-xs font-bold transition ${
                 settings.audioSelection.kind === 'none'

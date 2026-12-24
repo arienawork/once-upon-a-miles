@@ -1,3 +1,5 @@
+export type MapScope = 'malaysia' | 'world';
+
 export type MediaKind = 'image' | 'video';
 
 export type TravellerType = 'selfie' | 'plane' | 'diamond' | 'dot';
@@ -67,6 +69,8 @@ export interface MediaItem {
   /** Nonempty unresolved input leaves this null (invalid) */
   resolvedLocation: Location | null;
   locationError: string | null;
+  /** Optional short travel/date caption shown along the image during playback */
+  note?: string;
   metadata?: MediaMetadata;
 }
 
